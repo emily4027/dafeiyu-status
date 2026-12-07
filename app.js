@@ -123,13 +123,16 @@
   function renderCabin(c, fromFirebase) {
     $("s-cabin").hidden = !c;
     if (!c) return;
-    $("cabin-line").textContent = !c.open ? "🚪 小屋現在沒開" : c.asleep ? "💤 在小屋的床上睡覺"
+    // 她在做什麼一律看生活狀態（c.life），跟小屋遊戲開沒開無關；小屋只提供畫面。讀不到生活狀態才用小屋的
+    $("cabin-line").textContent = c.life ? (c.asleep ? "💤 在睡覺"
+      : "📍 " + (c.place ? "在" + c.place + "・" : "") + (c.doing || "在家發呆"))
+      : !c.open ? "🚪 小屋現在沒開" : c.asleep ? "💤 在小屋的床上睡覺"
       : "📍 在" + (c.place || "小屋") + (c.zone ? "（" + c.zone + "）" : "") + "・" + (c.doing || "沒在做什麼");
     const meta = [];
-    if (c.open) {
-      if (c.mood) meta.push("心情：" + c.mood);
-      if (c.wallet != null) meta.push("零用錢 " + c.wallet);
-      if (c.weather) meta.push(c.weather + (c.temp != null ? " " + Math.round(c.temp) + "°C" : ""));
+    if (c.open || c.life) {
+      if (c.mood) meta.push("心情：" + (c.mood_icon ? c.mood_icon + " " : "") + c.mood);
+      if (c.open && c.wallet != null) meta.push("零用錢 " + c.wallet);
+      if (c.weather) meta.push(c.weather + (Number.isFinite(c.temp) ? " " + Math.round(c.temp) + "°C" : ""));
     }
     if (c.img) meta.push("畫面拍於 " + clock(c.img));
     $("cabin-meta").textContent = meta.join("・");
