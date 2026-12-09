@@ -160,6 +160,122 @@
     $("next-kw").textContent = (b.next_at ? "下一輪大約 " + clock(b.next_at) : "") + (words ? (b.next_at ? "，" : "") + "想搜：" + words : "");
   }
 
+  // ------------------------------------------------------------ 日記：一次只看一天，日期選擇＋前後一篇＋最近 7 天
+  let diary = { dates: [], days: {} }, dSel = "";
+  const WEEK = "日一二三四五六";
+  const dLabel = (s) => { const [y, m, d] = s.split("-").map(Number); return `${m}/${d}（${WEEK[new Date(y, m - 1, d).getDay()]}）`; };
+  function renderDiary() {
+    const dates = diary.dates, raw = Object.prototype.hasOwnProperty.call(diary.days, dSel) ? diary.days[dSel] : null;
+    const day = raw && typeof raw === "object" ? raw : null;
+    const input = $("d-date");
+    input.value = dSel;
+    if (dates.length) { input.min = dates[dates.length - 1]; input.max = dates[0]; }
+    const older = dates.find((x) => x < dSel), newer = [...dates].reverse().find((x) => x > dSel);
+    $("d-prev").disabled = !older; $("d-next").disabled = !newer;
+    $("d-prev").onclick = () => { if (older) pickDay(older); };
+    $("d-next").onclick = () => { if (newer) pickDay(newer); };
+    $("d-recent").replaceChildren(...dates.slice(0, 7).map((x) => {
+      const b = el("button", { type: "button", class: x === dSel ? "on" : "", "aria-pressed": String(x === dSel) }, dLabel(x));
+      b.onclick = () => pickDay(x);
+      return b;
+    }));
+    if (!dSel) { $("d-body").replaceChildren(el("div", { class: "d-empty" }, "還沒有日記")); return; }
+    if (!day) { $("d-body").replaceChildren(el("h3", {}, dLabel(dSel)), el("div", { class: "d-empty" }, "這天沒有日記")); return; }
+    const hl = Array.isArray(day.highlights) ? day.highlights.filter((h) => typeof h === "string" && h) : [];
+    const meta = [typeof day.mood === "string" && day.mood ? "心情：" + day.mood : "", Number.isFinite(day.written_at) ? "寫於 " + clock(day.written_at) : ""].filter(Boolean).join("・");
+    $("d-body").replaceChildren(...[el("h3", {}, dLabel(dSel)), meta ? el("div", { class: "note" }, meta) : null,
+      el("div", { class: "d-text" }, typeof day.text === "string" ? day.text : ""),
+      hl.length ? el("div", { class: "note", style: "margin-top:10px" }, "今天的重點") : null,
+      hl.length ? el("ul", {}, ...hl.map((h) => el("li", {}, h))) : null].filter(Boolean));
+  }
+  $("d-date").addEventListener("change", (e) => { if (DAY_RE.test(e.target.value)) pickDay(e.target.value); });
+  // 換一天：網址跟著改成 #diary-日期（可以直接分享），不新增瀏覽紀錄
+  function pickDay(x) {
+    dSel = x; renderDiary();
+    try { history.replaceState(null, "", "#diary-" + x); } catch {}
+  }
+
+  // ------------------------------------------------------------ 分頁：#diary 或 #diary-日期 是日記分頁，其他是首頁
+  const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  function route() {
+    const m = /^#diary(?:-(\d{4}-\d{2}-\d{2}))?$/.exec(location.hash);
+    const onDiary = !!m;
+    $("home").hidden = onDiary; $("s-diary").hidden = !onDiary;
+    $("nav-diary").classList.toggle("on", onDiary);
+    $("nav-diary").setAttribute("aria-current", onDiary ? "page" : "false");
+    if (onDiary) {
+      if (m[1] && m[1] !== dSel) { dSel = m[1]; if (dataReady) renderDiary(); }
+      window.scrollTo(0, 0);
+    } else {
+      // 從日記分頁點首頁的區塊：首頁顯示後再捲過去；該區還沒顯示（資料還沒到）就等資料到了再捲
+      const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      if (target && !target.hidden) target.scrollIntoView();
+      else pendingScroll = target ? target.id : "";
+    }
+  }
+  let dataReady = false, pendingScroll = "";
+  window.addEventListener("hashchange", route);
+  route();
+
+  // ------------------------------------------------------------ 日記門檻：輸入群友名字才解開（門簾不是門鎖）
+  let diaryEnc = null, diaryGen = 0;  // diaryGen：登出後讓還在跑的解密結果作廢
+  const KEY_STORE = "diaryKey";
+  const keyStore = { get() { try { return localStorage.getItem(KEY_STORE); } catch { return null; } },
+                     set(v) { try { localStorage.setItem(KEY_STORE, v); } catch {} },
+                     del() { try { localStorage.removeItem(KEY_STORE); } catch {} } };
+  function showDiary(plain) {
+    const dd = plain && typeof plain === "object" ? plain : {};
+    diary = { dates: Array.isArray(dd.dates) ? dd.dates.filter((x) => DAY_RE.test(x)) : [],
+              days: dd.days && typeof dd.days === "object" ? dd.days : {} };
+    if (!dSel) dSel = diary.dates[0] || "";  // 網址指定的日期一律保留，沒指定才選最新一篇
+    $("d-gate").hidden = true; $("d-view").hidden = false;
+    $("d-logout").hidden = !diaryEnc;
+    try { renderDiary(); } catch { $("d-body").replaceChildren(el("div", { class: "d-empty" }, "日記暫時讀不到")); }
+  }
+  function showGate(msg) {
+    diary = { dates: [], days: {} };
+    $("d-body").replaceChildren(); $("d-recent").replaceChildren(); $("d-date").value = "";  // 畫面上不留明文
+    $("d-view").hidden = true; $("d-gate").hidden = false;
+    $("d-gate-msg").textContent = msg || "";
+  }
+  async function openDiary() {
+    if (!diaryEnc) { showDiary(null); return; }  // 還沒有日記（或沒開放）
+    if (!DiaryLock.valid(diaryEnc)) { showGate("日記暫時打不開，晚點再試"); return; }
+    const gen = ++diaryGen, saved = keyStore.get();
+    const plain = saved ? await DiaryLock.unlockWithKey(diaryEnc, saved) : null;
+    if (gen !== diaryGen) return;
+    if (plain) { showDiary(plain); return; }
+    if (saved) keyStore.del();  // 金鑰換過了，請重新輸入
+    showGate(saved ? "日記換過鎖了，請再輸入一次名字" : "");
+  }
+  $("d-gate-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!diaryEnc) return;
+    if (!DiaryLock.valid(diaryEnc)) { $("d-gate-msg").textContent = "日記暫時打不開，晚點再試"; return; }
+    const name = $("d-name").value;
+    if (!DiaryLock.gateKey(name)) { $("d-gate-msg").textContent = "請先輸入名字"; return; }
+    $("d-go").disabled = true; $("d-gate-msg").textContent = "確認中…";
+    let res = null;
+    const gen = ++diaryGen;
+    try { res = await DiaryLock.unlockWithName(diaryEnc, name); } catch { res = null; }
+    $("d-go").disabled = false;
+    if (gen !== diaryGen) return;
+    if (!res) { $("d-gate-msg").textContent = "這個名字不在名單上，換一個試試"; return; }
+    keyStore.set(res.key); $("d-name").value = "";
+    showDiary(res.diary);
+  });
+  $("d-logout").onclick = () => { diaryGen++; keyStore.del(); showGate("已登出，這台裝置不會再記住"); };
+  // 其他分頁登出（金鑰被刪）：這頁也一起關上
+  window.addEventListener("storage", (e) => {
+    // 看事件本身（金鑰被刪或整個清空），不看現在存的值：就算這頁剛解完寫回金鑰，晚到的登出也照樣生效
+    if ((e.key === KEY_STORE || e.key === null) && e.newValue === null && diaryEnc) {
+      diaryGen++;  // 正在解的也作廢
+      keyStore.del();
+      $("d-go").disabled = false;
+      showGate("已在其他分頁登出");
+    }
+  });
+
   // ------------------------------------------------------------ 規則說明
   let rules = {};
   const dlg = $("help-dlg");
@@ -202,6 +318,11 @@
     $("s-learned").hidden = !(d.learned || []).length;
     $("learned").replaceChildren(...(d.learned || []).map((k) => el("div", { class: "bi" }, k.body)));
     renderCabin(d.cabin, fromFirebase);
+    diaryEnc = d.diary && typeof d.diary === "object" ? d.diary.enc || null : null;
+    dataReady = true;
+    void openDiary();
+    if (pendingScroll && location.hash === "#" + pendingScroll && !$("home").hidden && !$(pendingScroll).hidden) $(pendingScroll).scrollIntoView();
+    pendingScroll = "";
   }
 
   async function loadStatus() {
