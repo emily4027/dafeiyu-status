@@ -18,7 +18,7 @@
     <button id="theme" type="button">切換深淺色</button>
   </header>
   <nav>
-    <a href="#s-cabin">🏡 小屋</a><a href="#diary" id="nav-diary">📔 日記</a><a href="#s-videos">🎬 看影片</a><a href="#s-interest">❤️ 興趣</a>
+    <a href="#s-cabin">🏡 小屋</a><a href="#s-pets">🐟 小魚與花</a><a href="#diary" id="nav-diary">📔 日記</a><a href="#s-videos">🎬 看影片</a><a href="#s-interest">❤️ 興趣</a>
     <a href="#s-binge">📺 追劇</a><a href="#s-browse">🔎 自己逛</a><a href="#s-learned">📖 學到的梗</a>
   </nav>
 
@@ -31,6 +31,15 @@
         <img id="cabin-img" alt="大肥魚在小屋世界的畫面" hidden></div>
       <div class="card"><h3>今天在小屋</h3><div class="tbl-wrap sm"><table id="cabin-today"></table></div></div>
     </div>
+  </section>
+
+  <section id="s-pets" hidden><h2>🐟 小魚與花</h2>
+    <div class="grid">
+      <div class="card" id="pet-fish" hidden><h3>魚缸</h3><div class="now-line" id="fish-line"></div><div class="note" id="fish-meta"></div></div>
+      <div class="card" id="pet-plant" hidden><h3>窗邊的花</h3><div class="now-line" id="plant-line"></div>
+        <div class="bar" aria-hidden="true"><span id="plant-bar"></span></div><div class="note" id="plant-meta"></div></div>
+    </div>
+    <div class="card observe" id="pet-observe" hidden><h3 id="observe-title">觀察日記</h3><div class="d-text" id="observe-text"></div></div>
   </section>
 
   <section id="s-videos"><h2>🎬 看影片</h2>

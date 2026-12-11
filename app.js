@@ -150,6 +150,27 @@
     $("cabin-today").replaceChildren(...(today.length ? today.map((x) => row(el("td", { class: "num" }, hm(x.t)), el("td", {}, x.text + (x.n > 1 ? `（${x.n} 次）` : ""))))
       : [row(el("td", { class: "muted" }, "今天在小屋還沒做什麼"))]));
   }
+  function renderPets(p) {
+    $("s-pets").hidden = !p;
+    if (!p) return;
+    const f = p.fish, pl = p.plant, ob = p.observe;
+    $("pet-fish").hidden = !f;
+    if (f) {
+      $("fish-line").textContent = "🐟 " + f.name + "・" + f.hunger;
+      $("fish-meta").textContent = ["養了 " + f.age_days + " 天", "大約 " + f.size_cm + " 公分", f.fed ? "上次餵：" + f.fed : ""].filter(Boolean).join("・");
+    }
+    $("pet-plant").hidden = !pl;
+    if (pl) {
+      $("plant-line").textContent = pl.icon + " " + (pl.stage_name || "") + "・" + pl.soil;
+      $("plant-bar").style.width = Math.max(0, Math.min(100, pl.moisture)) + "%";
+      $("plant-meta").textContent = "土壤水分 " + pl.moisture + "%";
+    }
+    $("pet-observe").hidden = !ob;
+    if (ob) {
+      $("observe-title").textContent = "觀察日記・" + dLabel(ob.date);
+      $("observe-text").textContent = ob.text;
+    }
+  }
   function renderBrowse(b) {
     $("s-browse").hidden = !b;
     if (!b) return;
@@ -318,6 +339,7 @@
     $("s-learned").hidden = !(d.learned || []).length;
     $("learned").replaceChildren(...(d.learned || []).map((k) => el("div", { class: "bi" }, k.body)));
     renderCabin(d.cabin, fromFirebase);
+    renderPets(d.pets || null);
     diaryEnc = d.diary && typeof d.diary === "object" ? d.diary.enc || null : null;
     dataReady = true;
     void openDiary();

@@ -107,3 +107,9 @@ dialog#help-dlg::backdrop { background: rgba(0, 0, 0, .45); }
 #d-body .d-empty { color: var(--sub); padding: 18px 0; }
 footer { color: var(--sub); font-size: 12px; margin-top: 26px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* 小魚與花（0.5.0） */
+#s-pets .bar { height: 6px; border-radius: 999px; background: var(--line); margin-top: 10px; overflow: hidden; }
+#s-pets .bar span { display: block; height: 100%; background: #5aa9e6; border-radius: inherit; }
+#s-pets .observe { margin-top: 12px; }
+#s-pets .d-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.75; }
