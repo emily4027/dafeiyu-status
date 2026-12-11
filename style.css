@@ -111,5 +111,9 @@ footer { color: var(--sub); font-size: 12px; margin-top: 26px; }
 /* 小魚與花（0.5.0） */
 #s-pets .bar { height: 6px; border-radius: 999px; background: var(--line); margin-top: 10px; overflow: hidden; }
 #s-pets .bar span { display: block; height: 100%; background: #5aa9e6; border-radius: inherit; }
-#s-pets .observe { margin-top: 12px; }
-#s-pets .d-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.75; }
+#s-pets .obs-box { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+#s-pets .obs-title { font-size: 12px; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+#s-pets .naming { margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; }
+#s-pets .obs { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.7; }
+#s-pets .obs:first-child { border-top: 0; padding-top: 0; }
+#s-pets .obs-day { color: var(--sub); white-space: nowrap; font-size: 13px; }

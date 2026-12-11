@@ -153,22 +153,33 @@
   function renderPets(p) {
     $("s-pets").hidden = !p;
     if (!p) return;
-    const f = p.fish, pl = p.plant, ob = p.observe;
+    const f = p.fish, pl = p.plant;
+    // 觀察日記：小魚、花各自放在自己的卡片裡，最近 7 天一天一行
+    const observe = (box, list, rows) => {
+      const obs = Array.isArray(rows) ? rows.filter((o) => o && DAY_RE.test(o.date) && o.text) : [];
+      $(box).hidden = !obs.length;
+      $(list).replaceChildren(...obs.map((o) => el("div", { class: "obs" }, el("span", { class: "obs-day" }, dLabel(o.date)), el("span", {}, o.text))));
+    };
+    // 取名經過：「名字由來：12/09 她自己取的・理由」
+    const naming = (box, n) => {
+      const parts = n ? [n.when ? n.when + " " + (n.how || "取的") : n.how, n.note ? "「" + n.note + "」" : ""].filter(Boolean) : [];
+      $(box).hidden = !parts.length;
+      $(box).textContent = parts.length ? "名字由來：" + parts.join("・") : "";
+    };
     $("pet-fish").hidden = !f;
     if (f) {
       $("fish-line").textContent = "🐟 " + f.name + "・" + f.hunger;
       $("fish-meta").textContent = ["養了 " + f.age_days + " 天", "大約 " + f.size_cm + " 公分", f.fed ? "上次餵：" + f.fed : ""].filter(Boolean).join("・");
+      naming("fish-name", f.named);
+      observe("fish-obs-box", "fish-obs", f.observe);
     }
     $("pet-plant").hidden = !pl;
     if (pl) {
-      $("plant-line").textContent = pl.icon + " " + (pl.stage_name || "") + "・" + pl.soil;
+      $("plant-line").textContent = pl.icon + " " + [pl.name, pl.stage_name, pl.soil].filter(Boolean).join("・");
       $("plant-bar").style.width = Math.max(0, Math.min(100, pl.moisture)) + "%";
-      $("plant-meta").textContent = "土壤水分 " + pl.moisture + "%";
-    }
-    $("pet-observe").hidden = !ob;
-    if (ob) {
-      $("observe-title").textContent = "觀察日記・" + dLabel(ob.date);
-      $("observe-text").textContent = ob.text;
+      $("plant-meta").textContent = ["土壤水分 " + pl.moisture + "%", pl.planted ? pl.planted + " 種下" : ""].filter(Boolean).join("・");
+      naming("plant-name", pl.named);
+      observe("plant-obs-box", "plant-obs", pl.observe);
     }
   }
   function renderBrowse(b) {
