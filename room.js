@@ -44,6 +44,8 @@
         const f = tk.fish[name]; if (f) draws.push([tk.depth, f.file, tk.spots[i][0], tk.spots[i][1], f.w, f.h]);
       });
     }
+    // 生活插件養的寵物魚（例：藍飯飯）：近況頁 pets.fish 有名字就畫在缸中間
+    if (tk && tk.pet && room.pet_fish === true) draws.push([tk.depth, tk.pet.file, tk.pet.x, tk.pet.y, tk.pet.w, tk.pet.h]);
     const vs = m.vase;
     if (vs && room.vase && vs.files[room.vase]) {
       const sp = vs.files[room.vase];
@@ -160,7 +162,7 @@
     const room = data?.room;
     const box = $("room-box"); if (box) box.hidden = !room;
     if (!room) return;
-    await draw(canvas, room); text(room, data.generated_at);
+    await draw(canvas, { ...room, pet_fish: !!data?.pets?.fish?.name }); text(room, data.generated_at);
   }
   window.dafeiyuRoom = { draw, refresh, scene };
   refresh(); setInterval(refresh, 60000);
