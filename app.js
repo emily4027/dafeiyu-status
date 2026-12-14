@@ -154,11 +154,22 @@
     $("s-pets").hidden = !p;
     if (!p) return;
     const f = p.fish, pl = p.plant;
-    // 觀察日記：小魚、花各自放在自己的卡片裡，最近 7 天一天一行
+    // 觀察日記：小魚、花各自放在自己的卡片裡，只列最近 3 天；更早的用右上角日期選一天看（12/15 使用者）
     const observe = (box, list, rows) => {
       const obs = Array.isArray(rows) ? rows.filter((o) => o && DAY_RE.test(o.date) && o.text) : [];
       $(box).hidden = !obs.length;
-      $(list).replaceChildren(...obs.map((o) => el("div", { class: "obs" }, el("span", { class: "obs-day" }, dLabel(o.date)), el("span", {}, o.text))));
+      const line = (o) => el("div", { class: "obs" }, el("span", { class: "obs-day" }, dLabel(o.date)), el("span", {}, o.text));
+      const pick = $(box).querySelector(".obs-date"), back = $(box).querySelector(".obs-back");
+      const show = (day) => {
+        const hit = day ? obs.filter((o) => o.date === day) : obs.slice(0, RECENT);
+        $(list).replaceChildren(...(hit.length ? hit.map(line) : [el("div", { class: "obs muted" }, "這天沒有觀察")]));
+        pick.value = day || ""; back.hidden = !day;
+      };
+      if (obs.length) { pick.min = obs[obs.length - 1].date; pick.max = obs[0].date; }
+      pick.hidden = obs.length <= RECENT;  // 只有三天以內就不用翻
+      pick.onchange = () => show(DAY_RE.test(pick.value) ? pick.value : "");
+      back.onclick = () => show("");
+      show(DAY_RE.test(pick.value) && obs.some((o) => o.date === pick.value) ? pick.value : "");  // 每 60 秒重畫時保留正在看的那天
     };
     // 取名經過：「名字由來：12/09 她自己取的・理由」
     const naming = (box, n) => {
@@ -192,8 +203,9 @@
     $("next-kw").textContent = (b.next_at ? "下一輪大約 " + clock(b.next_at) : "") + (words ? (b.next_at ? "，" : "") + "想搜：" + words : "");
   }
 
-  // ------------------------------------------------------------ 日記：一次只看一天，日期選擇＋前後一篇＋最近 7 天
+  // ------------------------------------------------------------ 日記：一次只看一天，日期選擇＋前後一篇＋最近 3 天（12/15 使用者：更早的自己用日期翻）
   let diary = { dates: [], days: {} }, dSel = "";
+  const RECENT = 3;  // 日記按鈕列與觀察日記都只列最近幾天
   const WEEK = "日一二三四五六";
   const dLabel = (s) => { const [y, m, d] = s.split("-").map(Number); return `${m}/${d}（${WEEK[new Date(y, m - 1, d).getDay()]}）`; };
   function renderDiary() {
@@ -206,7 +218,7 @@
     $("d-prev").disabled = !older; $("d-next").disabled = !newer;
     $("d-prev").onclick = () => { if (older) pickDay(older); };
     $("d-next").onclick = () => { if (newer) pickDay(newer); };
-    $("d-recent").replaceChildren(...dates.slice(0, 7).map((x) => {
+    $("d-recent").replaceChildren(...dates.slice(0, RECENT).map((x) => {
       const b = el("button", { type: "button", class: x === dSel ? "on" : "", "aria-pressed": String(x === dSel) }, dLabel(x));
       b.onclick = () => pickDay(x);
       return b;

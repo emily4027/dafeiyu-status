@@ -8,7 +8,7 @@
 <meta name="firebase-database-url" content="https://dafeiyu-status-default-rtdb.asia-southeast1.firebasedatabase.app">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐟</text></svg>">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -37,11 +37,11 @@
     <div class="grid">
       <div class="card" id="pet-fish" hidden><h3>魚缸</h3><div class="now-line" id="fish-line"></div><div class="note" id="fish-meta"></div>
         <div class="naming" id="fish-name" hidden></div>
-        <div class="obs-box" id="fish-obs-box" hidden><div class="obs-title">觀察日記</div><div id="fish-obs"></div></div></div>
+        <div class="obs-box" id="fish-obs-box" hidden><div class="obs-title">觀察日記<span class="obs-pick"><button type="button" class="obs-back" hidden>回最近三天</button><input class="obs-date" type="date" aria-label="選一天看觀察日記"></span></div><div id="fish-obs"></div></div></div>
       <div class="card" id="pet-plant" hidden><h3>窗邊的花</h3><div class="now-line" id="plant-line"></div>
         <div class="bar" aria-hidden="true"><span id="plant-bar"></span></div><div class="note" id="plant-meta"></div>
         <div class="naming" id="plant-name" hidden></div>
-        <div class="obs-box" id="plant-obs-box" hidden><div class="obs-title">觀察日記</div><div id="plant-obs"></div></div></div>
+        <div class="obs-box" id="plant-obs-box" hidden><div class="obs-title">觀察日記<span class="obs-pick"><button type="button" class="obs-back" hidden>回最近三天</button><input class="obs-date" type="date" aria-label="選一天看觀察日記"></span></div><div id="plant-obs"></div></div></div>
     </div>
   </section>
 
@@ -93,7 +93,7 @@
         <button id="d-next" type="button" aria-label="後一篇日記">後一篇 ›</button>
         <button id="d-logout" type="button" class="d-logout">登出</button>
       </div>
-      <div class="filters" id="d-recent" aria-label="最近 7 天"></div>
+      <div class="filters" id="d-recent" aria-label="最近 3 天"></div>
       <article id="d-body" aria-live="polite"></article>
     </div>
   </section>
@@ -102,6 +102,6 @@
 </div>
 <dialog id="help-dlg" aria-labelledby="help-title"><div class="help-head"><h3 id="help-title"></h3><button id="help-close" type="button">關閉</button></div><div class="help-body" id="help-body"></div></dialog>
 <script src="diary-lock.js?v=1"></script>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
