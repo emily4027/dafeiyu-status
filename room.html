@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大肥魚的小屋</title>
+
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<meta name="firebase-database-url" content="https://dafeiyu-status-default-rtdb.asia-southeast1.firebasedatabase.app">
+<link rel="stylesheet" href="style.css?v=3">
+<style>
+  .room-wrap { max-width: 1000px; margin: 0 auto; }
+  #room-canvas { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; background: #222; }
+  .goal-bar { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; margin: 4px 0; }
+  .goal-bar i { display: block; height: 100%; background: var(--c2); width: 0; }
+  .credit { color: var(--sub); font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap room-wrap">
+  <header><h1>🏠 大肥魚的小屋</h1><a class="meta" href="./">← 回近況頁</a></header>
+  <div class="card" id="room-box" hidden>
+    <canvas id="room-canvas" width="960" height="640" aria-label="大肥魚的像素房間"></canvas>
+    <div class="now-line" id="room-line" style="margin-top:8px"></div>
+    <div class="note" id="room-meta"></div>
+    <div id="room-goal" hidden><span class="goal-name"></span> <span class="goal-pct"></span><div class="goal-bar"><i></i></div></div>
+    <div class="note">房間裡的家具：<span id="room-items"></span></div>
+    <div class="note" id="room-dex" hidden>圖鑑：<span></span></div>
+  </div>
+  <p class="credit">美術：<a href="https://github.com/BabyBus2022/cabin-world">Cabin World</a> by VADS（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，已修改）；前院花圃、花、花瓶、河魚為原創圖。</p>
+</div>
+<script src="room.js?v=2"></script>
+</body>
+</html>
