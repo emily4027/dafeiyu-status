@@ -167,6 +167,16 @@
    "glow": true
   },
   {
+   "id": "xj-water-dispenser",
+   "file": "xj-water-dispenser.png",
+   "x": 482,
+   "y": 277,
+   "w": 28,
+   "h": 52,
+   "depth": 329,
+   "slot": "kitchen"
+  },
+  {
    "id": "xj-album-cabinet",
    "file": "xj-album-cabinet.png",
    "x": 379,
@@ -595,6 +605,20 @@
    ],
    [
     110,
+    0
+   ]
+  ],
+  "kitchen": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
     0
    ]
   ]
