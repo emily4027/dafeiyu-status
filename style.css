@@ -119,3 +119,19 @@ footer { color: var(--sub); font-size: 12px; margin-top: 26px; }
 #s-pets .obs { display: flex; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.7; }
 #s-pets .obs:first-child { border-top: 0; padding-top: 0; }
 #s-pets .obs-day { color: var(--sub); white-space: nowrap; font-size: 13px; }
+
+/* 小鎮地圖 */
+.town-map { position: relative; --pin: clamp(26px, 6.2vw, 58px); max-width: 960px; }
+.town-map > img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.town-map.night > img { filter: brightness(.55) saturate(.8) hue-rotate(10deg); }
+.town-pin { position: absolute; width: var(--pin); transform: translate(-50%, -80%); text-align: center; pointer-events: auto; }
+.town-pin img { display: block; width: var(--pin); height: var(--pin); object-fit: contain; border-radius: 50%;
+                background: radial-gradient(circle at 50% 40%, #fbf1de, #dcc39b); border: 2px solid #8a5a3a; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.town-pin span { display: inline-block; margin-top: 2px; padding: 0 5px; border-radius: 6px; font-size: 11px; line-height: 16px;
+                 white-space: nowrap; background: rgba(29,35,48,.78); color: #fff; }
+@media (max-width: 520px) { .town-pin span { display: none; } }
+.town-label { position: absolute; transform: translate(-50%, 0); padding: 1px 8px; border-radius: 6px; font-size: 13px;
+               font-weight: 650; line-height: 20px; white-space: nowrap; color: #4a3020; background: rgba(255,246,228,.92);
+               border: 1px solid #8a5a3a; box-shadow: 0 1px 3px rgba(0,0,0,.3); pointer-events: none; }
+@media (max-width: 520px) { .town-label { font-size: 10px; line-height: 14px; padding: 0 4px; } }
+.town-list { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
