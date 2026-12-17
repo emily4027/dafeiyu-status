@@ -117,6 +117,7 @@
   const HOME_ACT = { visit: ["guest", "sit_eat"], dinner: ["guest", "sit_eat"], read: ["read", "sit_read"],
     rest: ["read", "sit_read"], chores: ["chores", "stand"] };
   for (const code of Object.keys(HOST)) NPC_ACT[code] = HOME_ACT;
+  const NIGHT_WIN = new Set(["shop", "home_gpt", "home_gemini", "home_claude"]);  // 有看得到外面的窗：晚上疊 <代碼>_night.png
   const FX = {
     park: { outdoor: true, petals: [[0, 0, 190, 230], [880, 0, 80, 140]] },
     onsen: { steam: [[60, 40, 640, 200]] },
@@ -239,9 +240,10 @@
       }
     }
     const bgImg = await load("room/scenes/" + info.file);
+    const nightWin = NIGHT_WIN.has(code) ? await load(`room/scenes/${code}_night.png`) : null;  // 窗外夜景
     if (my !== seq) return;  // 載圖時又切走了
     const all = [...people, ...fronts.filter(Boolean)].sort((a, b) => a.depth - b.depth);  // 近的蓋住遠的
-    api.showScene({ key: code, size: info.size, bg: bgImg, people: all, ...(FX[code] || {}) });
+    api.showScene({ key: code, size: info.size, bg: bgImg, nightWin, people: all, ...(FX[code] || {}) });
     const others = npcs.map((n) => NPCS[n.id] + (n.act === "visit" && HOST[code] === n.id ? (hereHer ? "（招待大肥魚）" : "（招待客人）")
       : ACTS[n.act] ? "（" + ACTS[n.act] + "）" : ""));
     const who = [hereHer ? "大肥魚在這裡" : "大肥魚不在這裡"];

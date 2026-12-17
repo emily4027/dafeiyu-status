@@ -75,7 +75,11 @@
   // ---------- 晚上：屋外變暗，屋裡開燈（只淡淡暗一點、帶暖光） ----------
   // 小屋的屋內範圍（場景單位，960×640）：上半兩間房、下半客廳；其他室內場景整張都算屋內，公園整張屋外
   const CABIN_INDOOR = [[65, 5, 750, 245], [65, 250, 827, 330]];  // 不可重疊（evenodd 挖洞）
+  // 窗外夜景（tools/build_night_windows.py 產生：窗格裡除了窗框都換成夜色）；小屋用 room_night.png，其他場景由 scenes.js 給 nightWin
+  const cabinNight = new Image(); cabinNight.src = "room/room_night.png";
   function nightShade(g, W, H, night) {
+    const win = sceneMode ? sceneMode.nightWin : cabinNight;
+    if (win && win.complete && win.naturalWidth) { g.globalAlpha = night; g.drawImage(win, 0, 0, W, H); g.globalAlpha = 1; }
     const inside = sceneMode ? (sceneMode.outdoor ? [] : [[0, 0, W, H]]) : CABIN_INDOOR;
     g.save();
     g.beginPath(); g.rect(0, 0, W, H);
