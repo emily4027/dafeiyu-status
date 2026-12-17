@@ -325,5 +325,62 @@
   "h": 78.0,
   "ax": 25.9,
   "ay": 78.0
+ },
+ "gpt_sweep": {
+  "file": "gpt_sweep_0.png",
+  "frames": [
+   "gpt_sweep_0.png",
+   "gpt_sweep_1.png",
+   "gpt_sweep_2.png",
+   "gpt_sweep_1.png"
+  ],
+  "ms": [
+   320,
+   320,
+   320,
+   320
+  ],
+  "w": 73.0,
+  "h": 81.7,
+  "ax": 38.4,
+  "ay": 78.0
+ },
+ "gemini_sweep": {
+  "file": "gemini_sweep_0.png",
+  "frames": [
+   "gemini_sweep_0.png",
+   "gemini_sweep_1.png",
+   "gemini_sweep_2.png",
+   "gemini_sweep_1.png"
+  ],
+  "ms": [
+   320,
+   320,
+   320,
+   320
+  ],
+  "w": 68.9,
+  "h": 80.1,
+  "ax": 39.5,
+  "ay": 78.0
+ },
+ "claude_sweep": {
+  "file": "claude_sweep_0.png",
+  "frames": [
+   "claude_sweep_0.png",
+   "claude_sweep_1.png",
+   "claude_sweep_2.png",
+   "claude_sweep_1.png"
+  ],
+  "ms": [
+   320,
+   320,
+   320,
+   320
+  ],
+  "w": 71.9,
+  "h": 79.5,
+  "ax": 37.9,
+  "ay": 78.0
  }
 }

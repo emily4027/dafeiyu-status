@@ -23,28 +23,36 @@
   // 第 4 個數字＝裁切線 y：被地板圖裡的牆或池邊擋住時，只畫這條線以上（家具都是獨立圖層，會自己照深度擋）
   const SPOTS = {
     park: {
-      bench: [[224, 96, 110]], swing: [[277, 196, 225]], rider: [[311, 488, 515]], shade: [[118, 214]],
-      walk: [[300, 350], [700, 350], [462, 520], [140, 350]],  // 步道上
+      bench: [[224, 96, 110]], swing: [[277, 204, 225]], rider: [[293, 468, 505]], shade: [[118, 214]],
+      walk: [[300, 350], [700, 375], [462, 520], [140, 350]],  // 步道上
       play: [[452, 240], [649, 245], [277, 245]],
       bank: [[770, 330], [760, 560]], flowers: [[470, 330]],
       read: [[118, 214], [385, 445], [640, 500]], stand: [[277, 245], [452, 240], [649, 245], [200, 520]],
     },
     shop: {
-      work: [[548, 336], [488, 336]], fridge: [[433, 192], [488, 192]],  // 收銀台後（腳在台後，台子蓋住下半身；避開右牆長椅）；冰箱前的窄走道（腳在走道、身體擋在冰箱前）
-      stand: [[190, 292], [300, 292], [335, 405], [100, 292]],
+      work: [[548, 314], [488, 330]], fridge: [[433, 192], [488, 192]],  // 收銀台後（腳在台後，台子蓋住下半身；避開右牆長椅）；冰箱前的窄走道（腳在走道、身體擋在冰箱前）
+      restock: [[298, 290], [170, 192]], fridge_stock: [[488, 192]],  // 補貨：麵包架前、食品架前；補冰箱
+      sweep: [[215, 296], [470, 296]],  // 掃地：中間兩排貨架之間的走道（別站門口）
+      stand: [[120, 292], [365, 292], [320, 345], [100, 380]],  // 跟打工點錯開；別站門上（Fable 12/17）
     },
     arcade: {
       play: [[144, 374], [304, 374], [400, 374], [816, 662]],  // 方塊、踩地雷、方塊二號、貪食蛇大機台
-      stand: [[600, 640], [660, 600], [480, 640], [400, 625]],
+      work: [[205, 541], [250, 541]],  // 獎品櫃台後、貼著櫃台內側（腳被櫃台擋住、上半身露出來）
+      prizes: [[496, 368]], vending: [[376, 628]],  // 整理獎盃櫃、補販賣機（站左邊一點，機台才露得出來）
+      sweep: [[330, 455], [470, 455]],  // 掃地：機台排和櫃台排中間的空地
+      stand: [[600, 640], [690, 690], [480, 640], [400, 625]],
     },
     onsen: {
       soak: [[400, 262], [250, 210], [520, 232], [330, 150]], shower: [[870, 130]],  // 淋浴間裡
-      stand: [[240, 565], [480, 560], [700, 565], [600, 565]],
+      work: [[490, 522]],  // 接待櫃台後（櫃台擋住下半身）
+      towels: [[436, 512], [528, 512]],  // 櫃台後背對毛巾架整理毛巾
+      sweep: [[300, 590], [660, 590]],  // 掃地：大廳榻榻米前
+      stand: [[215, 572], [745, 572], [385, 590], [575, 590]],  // 避開櫃台（站櫃台位置會被整個擋住）
     },
     restaurant: {
       eat: [[176, 392, 400], [464, 392, 400], [784, 424, 430], [176, 488, 495]],
-      work: [[300, 205], [816, 205]],  // 廚房爐子前、點餐台前
-      stand: [[330, 470], [620, 470], [690, 520], [600, 540]],
+      work: [[300, 205]], counter: [[790, 150]],  // 廚房爐子前（背對鏡頭做菜）、點餐台後（櫃台蓋住下半身）
+      stand: [[330, 470], [620, 470], [690, 520], [450, 575]],
     },
     // 鄰居的家（家具畫在圖裡）：guest＝待客桌兩側的椅子（她和主人各坐一邊），read＝閱讀扶手椅，chores＝廚房流理台前
     home_gpt: {
@@ -63,20 +71,48 @@
   // 她的活動代碼（行程 use）→ [位置組, 姿勢]；沒列到的用 stand、站姿
   const HER = Object.assign(Object.create(null), {
     meal: ["eat", "eat_s"], soak: ["soak", "soak"], shower: ["shower", "yukata_s"],
-    watch_clouds: ["bench", "sit_s"], shade: ["shade", "sit_s"], swing: ["swing", "sit_s"], rock: ["rider", "sit_s"],
+    watch_clouds: ["bench", "sit_s"], shade: ["shade", "sit_s"], swing: ["swing", "sit_s"], rock: ["rider", "sit_side_l"],
     fish: ["bank", "stand"], skip_stones: ["bank", "stand"], watch_butterfly: ["flowers", "stand"], walk: ["walk", "walk_s"],
     visit: ["guest", "sit_s"],  // 去鄰居家串門子：坐待客桌
   });
-  const STANDING = new Set(["stand", "walk", "walk_s", "back", "play_back", "yukata_s", "yukata_stand"]);  // 站著的腳下畫影子
+  const STANDING = new Set(["stand", "walk", "walk_s", "back", "play_back", "yukata_s", "yukata_stand", "sweep"]);  // 站著的腳下畫影子
+  // 場景裡人的放大倍數：電玩城原版家具比例偏大（機台約人的 2.2 倍高），人放大才不會像小玩偶（使用者 12/17）
+  const PEOPLE_SCALE = { arcade: 1.35 };
+  function grow(sp, spot, k) {  // 以腳底／坐點為中心放大
+    if (!sp || k === 1) return sp;
+    return { ...sp, x: spot[0] + (sp.x - spot[0]) * k, y: spot[1] + (sp.y - spot[1]) * k, w: sp.w * k, h: sp.h * k };
+  }
   const own = (obj, key) => (obj && Object.hasOwn(obj, key) ? obj[key] : undefined);  // 代碼像 "constructor" 也不會取到內建函式
   // 鄰居的活動 → 各場景 [位置組, 姿勢]
   const NPC_ACT = {
-    restaurant: { eat: ["eat", "sit_eat"], dinner: ["eat", "sit_eat"], work: ["work", "stand"] },
+    restaurant: { eat: ["eat", "sit_eat"], dinner: ["eat", "sit_eat"] },  // 打工走 TASKS.restaurant
     onsen: { soak: ["soak", "soak"], rest: ["stand", "yukata_stand"] },
     arcade: { play: ["play", "play_back"] },
-    shop: { work: ["work", "stand"], buy_drink: ["fridge", "play_back"] },
+    shop: { buy_drink: ["fridge", "play_back"] },
     park: { walk: ["walk", "walk"], read: ["read", "sit_read"], rest: ["bench", "sit_read"], play: ["play", "stand"] },
   };
+  // 打工分工作（使用者 12/17：不要兩個人都顧櫃台）：[位置組, 她的姿勢, 鄰居的姿勢]；
+  // 她每 30 分鐘換一種，一起打工的鄰居先補櫃台、再做剩下的
+  const TASKS = {
+    shop: [["work", "stand", "stand"], ["restock", "back", "play_back"], ["sweep", "sweep", "sweep"],
+      ["fridge_stock", "back", "play_back"]],
+    arcade: [["work", "stand", "stand"], ["prizes", "back", "play_back"], ["sweep", "sweep", "sweep"],
+      ["vending", "back", "play_back"]],
+    onsen: [["work", "stand", "yukata_stand"], ["towels", "back", "play_back"], ["sweep", "sweep", "sweep"]],
+    restaurant: [["counter", "stand", "stand"], ["work", "back", "play_back"]],  // 店員：點餐台、爐子
+  };
+  const isWork = (act) => act === "work" || /^job_/.test(act || "");
+  function slotNow() {
+    const [h, m] = String(room?.town?.time || "00:00").split(":").map(Number);
+    return Math.floor(((h || 0) * 60 + (m || 0)) / 30);
+  }
+  const herTask = (code) => TASKS[code][slotNow() % TASKS[code].length];
+  function coworkerTask(code, herBusy, k) {  // 第 k 位一起打工的鄰居：櫃台沒人就先顧櫃台；她在顧櫃台就照時段輪流做其他工作
+    const mine = herBusy ? herTask(code) : null;
+    const rest = TASKS[code].filter((t) => t !== mine);
+    const shift = mine === TASKS[code][0] ? slotNow() : 0;
+    return rest[(shift + k) % rest.length];
+  }
   // 在誰家裡：串門子或招待客人坐待客桌、看書休息坐閱讀椅、做家事站廚房；睡覺不畫人（只在說明寫）
   const HOME_ACT = { visit: ["guest", "sit_eat"], dinner: ["guest", "sit_eat"], read: ["read", "sit_read"],
     rest: ["read", "sit_read"], chores: ["chores", "stand"] };
@@ -124,8 +160,10 @@
     return null;
   }
   // 她的圖：actors.json 的動作（2 倍圖、錨點），或房間的站姿
+  // 小屋房間原有的姿勢圖（1 倍、場景單位＝像素）：鯨魚搖搖樂側坐（使用者 12/17：鯨魚是側面，要側坐；鯨魚頭朝左）
+  const ROOM_POSES = { sit_side_l: { frames: ["../pose_sit_left.png"], ms: 0, w: 81, h: 81, ax: 43, ay: 62 } };  // 面向左＝朝鯨魚頭
   async function herSprite(pose, spot) {
-    const a = actors[pose];
+    const a = actors[pose] || ROOM_POSES[pose];
     if (a) {
       const frames = (await Promise.all(a.frames.map((f) => load("room/actors/" + f)))).filter(Boolean);
       if (!frames.length) return null;
@@ -161,18 +199,28 @@
     if (hereHer) {
       const act = room?.town?.her_act || "";
       let [group, pose] = HER[act] || (code === "arcade" ? ["play", "back"] : code === "onsen" ? ["soak", "soak"] : ["stand", "stand"]);
-      if ((act === "work" || /^job_/.test(act)) && SPOTS[code].work) [group, pose] = ["work", "stand"];  // 打工：站在櫃台後（插件傳 work）
+      if (isWork(act) && TASKS[code]) [group, pose] = herTask(code);  // 打工：照時段做櫃台、補貨、整理
+      else if (isWork(act) && SPOTS[code].work) [group, pose] = ["work", "stand"];
       const got = take(code, group, used);
-      const sp = got && await herSprite(got.group === group ? pose : "stand", got.spot);
+      const sp = got && grow(await herSprite(got.group === group ? pose : "stand", got.spot), got.spot, PEOPLE_SCALE[code] || 1);
       if (sp) people.push(sp);
     }
     const npcs = (room?.town?.npcs || []).filter((n) => n.place === code && NPCS[n.id]);
+    const herBusy = hereHer && isWork(room?.town?.her_act) && !!TASKS[code];
+    let workers = 0;
     for (const n of npcs) {
       if (n.act === "sleep") continue;  // 在家睡覺：不畫人
+      if (n.act === "work" && TASKS[code]) {  // 一起打工：做她沒在做的那種工作
+        const [g, , pose] = coworkerTask(code, herBusy, workers++);
+        const got = take(code, g, used);
+        const sp = got && grow(await npcSprite(n.id, got.group === g ? pose : "stand", got.spot), got.spot, PEOPLE_SCALE[code] || 1);
+        if (sp) people.push({ ...sp, npc: true, name: NPCS[n.id] });
+        continue;
+      }
       const fallback = code === "onsen" ? "yukata_stand" : "stand";
       const [group, pose] = own(NPC_ACT[code], n.act) || ["stand", fallback];
       const got = take(code, group, used);
-      const sp = got && await npcSprite(n.id, got.group === group ? pose : fallback, got.spot);
+      const sp = got && grow(await npcSprite(n.id, got.group === group ? pose : fallback, got.spot), got.spot, PEOPLE_SCALE[code] || 1);
       if (sp) people.push({ ...sp, npc: true, name: NPCS[n.id] });
     }
     const fronts = await Promise.all((info.front || []).map(async (f) => {

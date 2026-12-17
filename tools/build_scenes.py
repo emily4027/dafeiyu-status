@@ -71,6 +71,10 @@ def layer_image(base, layer):
     return img.resize((W, H), Image.LANCZOS)
 
 
+# 原版沒有、另外生圖補的家具（tools/cut_prop.py 去背），跟原版圖層一起照深度排
+EXTRA_FRONTS = {
+    "onsen": [{"file": "onsen_counter.png", "x": 405, "y": 489, "w": 150, "h": 78.9, "depth": 567.9}],  # 12/17 接待櫃台
+}
 HOMES = ("home_gpt", "home_gemini", "home_claude")
 HOME_SIZE = (960, 640)  # 鄰居家的場景單位（同房間）
 
@@ -111,6 +115,7 @@ def build(assets, out_dir, homes=None):
                 continue
             img.alpha_composite(im, (round(layer["x"] * OUT_SCALE), round(layer["y"] * OUT_SCALE)))
         img.convert("RGB").save(out_dir / f"{code}.webp", quality=88)
+        fronts += EXTRA_FRONTS.get(code, [])
         meta[code] = {"file": f"{code}.webp", "size": [g["w"], g["h"]], "front": fronts,
                       "objects": {l.get("id") or Path(l["file"]).stem.split(".")[-1]: [l["x"], l["y"], l["w"], l["h"]]
                                   for l in spec["layers"]}}

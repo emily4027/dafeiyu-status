@@ -668,7 +668,16 @@
    960,
    640
   ],
-  "front": [],
+  "front": [
+   {
+    "file": "onsen_counter.png",
+    "x": 405,
+    "y": 489,
+    "w": 150,
+    "h": 78.9,
+    "depth": 567.9
+   }
+  ],
   "objects": {}
  },
  "restaurant": {
