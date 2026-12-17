@@ -16,6 +16,14 @@
     restaurant: ["🍽️ 餐廳", [480, 560], "stand_front"],
   };
   const NPCS = { gpt: "GPT", gemini: "Gemini", claude: "Claude" };
+  // 鄰居在各場景站的位置（場景單位，腳底），依序給第 1、2、3 位
+  const NPC_SPOTS = {
+    park: [[277, 245], [452, 240], [649, 245]],
+    shop: [[190, 292], [300, 292], [430, 405]],
+    arcade: [[304, 392], [400, 392], [496, 392]],
+    onsen: [[560, 335], [660, 335], [300, 600]],
+    restaurant: [[330, 470], [620, 470], [700, 600]],
+  };
   const ACTS = {
     buy_drink: "買飲料", chores: "做家事", dinner: "聚餐", eat: "吃東西", leave_note: "留了便條", play: "玩",
     read: "看書", rest: "休息", sleep: "睡覺", soak: "泡湯", visit: "串門子", walk: "散步", work: "打工",
@@ -66,12 +74,27 @@
     view.classList.toggle("night", hour >= 20 || hour < 6);
     const hereHer = herPlace(room) === current;
     const [, spot, pose] = SCENES[current];
-    if (hereHer && spot) {
-      const im = await load("room/pose_" + pose + ".png");
-      if (im) g.drawImage(im, (spot[0] - 41) * 1.5, (spot[1] - 75) * 1.5, im.width * 1.5, im.height * 1.5);
+    const npcs = (room?.town?.npcs || []).filter((n) => n.place === current && NPCS[n.id]);
+    // 她和鄰居依腳底 y 由遠到近畫，近的蓋住遠的
+    const people = [];
+    if (hereHer && spot) people.push({ src: "room/pose_" + pose + ".png", x: spot[0], y: spot[1], name: "" });
+    npcs.forEach((n, i) => {
+      const at = (NPC_SPOTS[current] || [])[i];
+      if (at) people.push({ src: "room/npc/" + n.id + ".png", x: at[0], y: at[1], name: NPCS[n.id], npc: true });
+    });
+    people.sort((a, b) => a.y - b.y);
+    for (const p of people) {
+      const im = await load(p.src); if (!im) continue;
+      if (p.npc) {  // 鄰居圖存 2 倍、高 78 場景單位，腳底置中
+        const w = im.width / 2, h = im.height / 2;
+        g.drawImage(im, (p.x - w / 2) * 1.5, (p.y - h) * 1.5, w * 1.5, h * 1.5);
+        g.font = "bold 15px sans-serif"; g.textAlign = "center";
+        const tw = g.measureText(p.name).width + 10;
+        g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(p.x * 1.5 - tw / 2, p.y * 1.5 + 2, tw, 19);
+        g.fillStyle = "#fff"; g.fillText(p.name, p.x * 1.5, p.y * 1.5 + 17);
+      } else g.drawImage(im, (p.x - 41) * 1.5, (p.y - 75) * 1.5, im.width * 1.5, im.height * 1.5);
     }
-    const others = (room?.town?.npcs || []).filter((n) => n.place === current && NPCS[n.id])
-      .map((n) => NPCS[n.id] + (ACTS[n.act] ? "（" + ACTS[n.act] + "）" : ""));
+    const others = npcs.map((n) => NPCS[n.id] + (ACTS[n.act] ? "（" + ACTS[n.act] + "）" : ""));
     const who = [hereHer ? "大肥魚在這裡" : "大肥魚不在這裡"];
     if (others.length) who.push("鄰居：" + others.join("、"));
     note.textContent = who.join("；");
