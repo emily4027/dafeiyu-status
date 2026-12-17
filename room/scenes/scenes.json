@@ -5,6 +5,7 @@
    960,
    640
   ],
+  "front": [],
   "objects": {
    "bench": [
     180,
@@ -61,6 +62,48 @@
   "size": [
    640,
    427
+  ],
+  "front": [
+   {
+    "file": "shop_counter-extension.png",
+    "x": 450,
+    "y": 301,
+    "w": 81.5,
+    "h": 52,
+    "depth": 353.125
+   },
+   {
+    "file": "shop_counter.png",
+    "x": 531,
+    "y": 301,
+    "w": 81.5,
+    "h": 52,
+    "depth": 353.125
+   },
+   {
+    "file": "shop_register.png",
+    "x": 562,
+    "y": 299,
+    "w": 20,
+    "h": 15,
+    "depth": 353.75
+   },
+   {
+    "file": "shop_shopping-bag.png",
+    "x": 477,
+    "y": 296,
+    "w": 15.5,
+    "h": 18.5,
+    "depth": 353.75
+   },
+   {
+    "file": "shop_baskets.png",
+    "x": 414,
+    "y": 348,
+    "w": 27.5,
+    "h": 33,
+    "depth": 381.25
+   }
   ],
   "objects": {
    "snack-shelf": [
@@ -203,6 +246,7 @@
    1056,
    768
   ],
+  "front": [],
   "objects": {
    "arcade_blocks": [
     96,
@@ -302,6 +346,7 @@
    960,
    640
   ],
+  "front": [],
   "objects": {}
  },
  "restaurant": {
@@ -309,6 +354,120 @@
   "size": [
    960,
    640
+  ],
+  "front": [
+   {
+    "file": "restaurant_seat-a1.png",
+    "x": 156.0,
+    "y": 352,
+    "w": 40,
+    "h": 64,
+    "depth": 395
+   },
+   {
+    "file": "restaurant_seat-c1.png",
+    "x": 444.0,
+    "y": 352,
+    "w": 40,
+    "h": 64,
+    "depth": 395
+   },
+   {
+    "file": "restaurant_seat-a2.png",
+    "x": 252.0,
+    "y": 384,
+    "w": 40,
+    "h": 64,
+    "depth": 427
+   },
+   {
+    "file": "restaurant_seat-c3.png",
+    "x": 380.0,
+    "y": 384,
+    "w": 40,
+    "h": 64,
+    "depth": 427
+   },
+   {
+    "file": "restaurant_seat-c4.png",
+    "x": 540.0,
+    "y": 384,
+    "w": 40,
+    "h": 64,
+    "depth": 427
+   },
+   {
+    "file": "restaurant_seat-d1.png",
+    "x": 764.0,
+    "y": 384,
+    "w": 40,
+    "h": 64,
+    "depth": 427
+   },
+   {
+    "file": "restaurant_table-a.png",
+    "x": 128.0,
+    "y": 392,
+    "w": 128,
+    "h": 88,
+    "depth": 480
+   },
+   {
+    "file": "restaurant_table-c.png",
+    "x": 416.0,
+    "y": 392,
+    "w": 128,
+    "h": 88,
+    "depth": 480
+   },
+   {
+    "file": "restaurant_seat-b1.png",
+    "x": 156.0,
+    "y": 448,
+    "w": 40,
+    "h": 64,
+    "depth": 491
+   },
+   {
+    "file": "restaurant_seat-c2.png",
+    "x": 444.0,
+    "y": 448,
+    "w": 40,
+    "h": 64,
+    "depth": 491
+   },
+   {
+    "file": "restaurant_table-d.png",
+    "x": 736.0,
+    "y": 424,
+    "w": 128,
+    "h": 88,
+    "depth": 512
+   },
+   {
+    "file": "restaurant_seat-b2.png",
+    "x": 252.0,
+    "y": 480,
+    "w": 40,
+    "h": 64,
+    "depth": 523
+   },
+   {
+    "file": "restaurant_seat-d2.png",
+    "x": 764.0,
+    "y": 480,
+    "w": 40,
+    "h": 64,
+    "depth": 523
+   },
+   {
+    "file": "restaurant_table-b.png",
+    "x": 128.0,
+    "y": 472,
+    "w": 128,
+    "h": 72,
+    "depth": 544
+   }
   ],
   "objects": {
    "sink": [

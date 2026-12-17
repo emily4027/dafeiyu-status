@@ -1,0 +1,128 @@
+{
+ "gpt_sit_eat": {
+  "file": "gpt_sit_eat.png",
+  "w": 56.6,
+  "h": 69.8,
+  "ax": 28.3,
+  "ay": 55.8
+ },
+ "gpt_sit_read": {
+  "file": "gpt_sit_read.png",
+  "w": 59.0,
+  "h": 70.1,
+  "ax": 29.5,
+  "ay": 56.1
+ },
+ "gpt_play_back": {
+  "file": "gpt_play_back.png",
+  "w": 55.1,
+  "h": 71.7,
+  "ax": 27.5,
+  "ay": 71.7
+ },
+ "gpt_yukata_stand": {
+  "file": "gpt_yukata_stand.png",
+  "w": 52.9,
+  "h": 78.0,
+  "ax": 26.5,
+  "ay": 78.0
+ },
+ "gpt_soak": {
+  "file": "gpt_soak.png",
+  "w": 63.7,
+  "h": 58.0,
+  "ax": 31.8,
+  "ay": 58.0
+ },
+ "gpt_walk": {
+  "file": "gpt_walk.png",
+  "w": 54.6,
+  "h": 78.0,
+  "ax": 27.3,
+  "ay": 78.0
+ },
+ "gemini_sit_eat": {
+  "file": "gemini_sit_eat.png",
+  "w": 58.5,
+  "h": 73.1,
+  "ax": 29.2,
+  "ay": 58.5
+ },
+ "gemini_sit_read": {
+  "file": "gemini_sit_read.png",
+  "w": 59.1,
+  "h": 73.1,
+  "ax": 29.6,
+  "ay": 58.5
+ },
+ "gemini_play_back": {
+  "file": "gemini_play_back.png",
+  "w": 48.6,
+  "h": 73.1,
+  "ax": 24.3,
+  "ay": 73.1
+ },
+ "gemini_yukata_stand": {
+  "file": "gemini_yukata_stand.png",
+  "w": 52.8,
+  "h": 78.0,
+  "ax": 26.4,
+  "ay": 78.0
+ },
+ "gemini_soak": {
+  "file": "gemini_soak.png",
+  "w": 65.3,
+  "h": 63.4,
+  "ax": 32.7,
+  "ay": 63.4
+ },
+ "gemini_walk": {
+  "file": "gemini_walk.png",
+  "w": 54.3,
+  "h": 78.0,
+  "ax": 27.1,
+  "ay": 78.0
+ },
+ "claude_sit_eat": {
+  "file": "claude_sit_eat.png",
+  "w": 57.2,
+  "h": 68.8,
+  "ax": 28.6,
+  "ay": 55.0
+ },
+ "claude_sit_read": {
+  "file": "claude_sit_read.png",
+  "w": 57.2,
+  "h": 68.9,
+  "ax": 28.6,
+  "ay": 55.1
+ },
+ "claude_play_back": {
+  "file": "claude_play_back.png",
+  "w": 49.4,
+  "h": 69.9,
+  "ax": 24.7,
+  "ay": 69.9
+ },
+ "claude_yukata_stand": {
+  "file": "claude_yukata_stand.png",
+  "w": 53.8,
+  "h": 77.8,
+  "ax": 26.9,
+  "ay": 77.8
+ },
+ "claude_soak": {
+  "file": "claude_soak.png",
+  "w": 57.3,
+  "h": 53.5,
+  "ax": 28.7,
+  "ay": 53.5
+ },
+ "claude_walk": {
+  "file": "claude_walk.png",
+  "w": 57.3,
+  "h": 78.0,
+  "ax": 28.7,
+  "ay": 78.0
+ }
+}

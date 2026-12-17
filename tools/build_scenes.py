@@ -13,6 +13,9 @@ from PIL import Image
 SCENES = {"park": "qianxia-park", "shop": "qianxia-shop", "arcade": "world-arcade",
           "onsen": "world-onsen", "restaurant": "world-restaurant"}
 OUT_SCALE = 1.5  # 輸出像素／場景單位（房間圖是 1:1，960 寬；這裡稍微高一點讓放大清楚）
+# 不烤進底圖、另外輸出的圖層：角色要能坐在它們後面（例：坐在餐桌後吃飯，桌子要蓋住她的腿）
+FRONT = {"restaurant": ("table-", "seat-"), "shop": ("counter", "register", "shopping-bag", "baskets")}
+STAND_H = 76  # 大肥魚站姿高度（場景單位，跟房間 pose_stand_front 一致）
 
 
 def warp_axis(img, pairs, length, axis):
@@ -73,17 +76,71 @@ def build(assets, out_dir):
         spec = json.loads((baked / f"{name}.layers.json").read_text(encoding="utf-8"))
         g = spec["ground"]
         img = ground(baked, g)
+        fronts = []
         for layer in sorted(spec["layers"], key=lambda l: l["depth"]):
-            img.alpha_composite(layer_image(baked, layer), (round(layer["x"] * OUT_SCALE), round(layer["y"] * OUT_SCALE)))
+            lid = layer.get("id") or Path(layer["file"]).stem.split(".")[-1]
+            im = layer_image(baked, layer)
+            if lid.startswith(FRONT.get(code, ())):
+                name = f"{code}_{lid}.png"
+                im.save(out_dir / name)
+                fronts.append({"file": name, "x": layer["x"], "y": layer["y"], "w": layer["w"], "h": layer["h"],
+                               "depth": layer["depth"]})
+                continue
+            img.alpha_composite(im, (round(layer["x"] * OUT_SCALE), round(layer["y"] * OUT_SCALE)))
         img.convert("RGB").save(out_dir / f"{code}.webp", quality=88)
-        meta[code] = {"file": f"{code}.webp", "size": [g["w"], g["h"]],
+        meta[code] = {"file": f"{code}.webp", "size": [g["w"], g["h"]], "front": fronts,
                       "objects": {l.get("id") or Path(l["file"]).stem.split(".")[-1]: [l["x"], l["y"], l["w"], l["h"]]
                                   for l in spec["layers"]}}
         print(code, img.size)
     (out_dir / "scenes.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def cells(sheet, cols, rows, picks):
+    w, h = sheet.width // cols, sheet.height // rows
+    return [sheet.crop((c * w, r * h, (c + 1) * w, (r + 1) * h)) for r, c in picks]
+
+
+def build_actors(assets, out_dir):
+    """大肥魚在場景用的動作格（原版 Cabin World 圖，CC BY 4.0）。
+    每個動作存 2 倍圖，actors.json 記：frames、每格毫秒、寬高與錨點（場景單位；錨點＝腳底或坐點）。"""
+    walk = Image.open(assets / "actors/xiaojingyu-walk.png").convert("RGBA")
+    ract = Image.open(assets / "restaurant/xiaojingyu-actions.png").convert("RGBA")
+    yuk = Image.open(assets / "actors/xiaojingyu-yukata.png").convert("RGBA")
+    sit = Image.open(assets / "shared-sit/avatars/xiaojingyu-sit-idle.png").convert("RGBA")
+    walk_k = STAND_H / (walk.crop((0, 0, walk.width // 4, walk.height // 4)).getbbox()[3]
+                        - walk.crop((0, 0, walk.width // 4, walk.height // 4)).getbbox()[1])
+    yuk_k = STAND_H / (yuk.crop((0, 0, yuk.width // 4, yuk.height // 6)).getbbox()[3]
+                       - yuk.crop((0, 0, yuk.width // 4, yuk.height // 6)).getbbox()[1])
+    poses = {  # 名稱: (格子們, 縮放, 錨點（格內像素；None＝底部中間）, 每格毫秒)
+        "walk_s": (cells(walk, 4, 4, [(0, i) for i in range(4)]), walk_k, None, 180),
+        "back": (cells(walk, 4, 4, [(3, 0)]), walk_k, None, 0),
+        "eat_s": (cells(ract, 4, 6, [(4, 0), (5, 0)]), 0.24896, (128, 176.64), 600),
+        "sit_s": ([sit.crop((0, 0, 627, 627))], 0.125, (328, 463), 0),
+        "soak": (cells(yuk, 4, 6, [(5, i) for i in range(4)]), yuk_k, None, 900),
+        "yukata_s": (cells(yuk, 4, 6, [(0, 3)]), yuk_k, None, 0),
+    }
+    meta = {}
+    for name, (frames, k, anchor, ms) in poses.items():
+        box = frames[0].getbbox()
+        for f in frames[1:]:
+            b = f.getbbox(); box = (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+        ax, ay = anchor if anchor else ((box[0] + box[2]) / 2, box[3])
+        files = []
+        for i, f in enumerate(frames):
+            part = f.crop(box)
+            part = part.resize((round(part.width * k * 2), round(part.height * k * 2)), Image.LANCZOS)
+            fn = f"her_{name}_{i}.png"; part.save(out_dir / fn); files.append(fn)
+        meta[name] = {"frames": files, "ms": ms, "w": round((box[2] - box[0]) * k, 1), "h": round((box[3] - box[1]) * k, 1),
+                      "ax": round((ax - box[0]) * k, 1), "ay": round((ay - box[1]) * k, 1)}
+    (out_dir / "actors.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    print("actors", {k: (v["w"], v["h"], len(v["frames"])) for k, v in meta.items()})
+
+
 if __name__ == "__main__":
-    out = Path(__file__).resolve().parent.parent / "room" / "scenes"
+    root = Path(__file__).resolve().parent.parent / "room"
+    out = root / "scenes"
     out.mkdir(parents=True, exist_ok=True)
     build(Path(sys.argv[1]), out)
+    actors = root / "actors"
+    actors.mkdir(exist_ok=True)
+    build_actors(Path(sys.argv[1]), actors)

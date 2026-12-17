@@ -1,0 +1,69 @@
+{
+ "walk_s": {
+  "frames": [
+   "her_walk_s_0.png",
+   "her_walk_s_1.png",
+   "her_walk_s_2.png",
+   "her_walk_s_3.png"
+  ],
+  "ms": 180,
+  "w": 78.2,
+  "h": 76.0,
+  "ax": 39.1,
+  "ay": 76.0
+ },
+ "back": {
+  "frames": [
+   "her_back_0.png"
+  ],
+  "ms": 0,
+  "w": 78.2,
+  "h": 78.0,
+  "ax": 39.1,
+  "ay": 78.0
+ },
+ "eat_s": {
+  "frames": [
+   "her_eat_s_0.png",
+   "her_eat_s_1.png"
+  ],
+  "ms": 600,
+  "w": 63.7,
+  "h": 63.7,
+  "ax": 31.9,
+  "ay": 44.0
+ },
+ "sit_s": {
+  "frames": [
+   "her_sit_s_0.png"
+  ],
+  "ms": 0,
+  "w": 78.4,
+  "h": 76.0,
+  "ax": 41.0,
+  "ay": 55.5
+ },
+ "soak": {
+  "frames": [
+   "her_soak_0.png",
+   "her_soak_1.png",
+   "her_soak_2.png",
+   "her_soak_3.png"
+  ],
+  "ms": 900,
+  "w": 62.8,
+  "h": 48.6,
+  "ax": 31.4,
+  "ay": 48.6
+ },
+ "yukata_s": {
+  "frames": [
+   "her_yukata_s_0.png"
+  ],
+  "ms": 0,
+  "w": 57.8,
+  "h": 76.0,
+  "ax": 28.9,
+  "ay": 76.0
+ }
+}

@@ -18,6 +18,8 @@
   let visible = !document.hidden, inView = true;
   let view = { s: 1, tx: 0, ty: 0 }, viewAnim = null, slide = null, prepSeq = 0;
   let rainDrops = null;
+  // 場景模式（scenes.js 切到公園、小賣部等）：用同一套縮放與動畫畫別的場景；home 存小屋那份，切回來還原
+  let sceneMode = null, home = null;
 
   // ---------- 資料整理：把 scene() 的圖層標上種類（角色／魚／會晃的花），只用來決定動畫，不改順序 ----------
   async function prepare(r) {
@@ -76,6 +78,7 @@
     return /雨|rain|shower|drizzle|storm|雷/i.test(w);
   }
   function rainRects() {
+    if (sceneMode) return sceneMode.outdoor ? [[0, 0, m.size[0], m.size[1]]] : [];
     const rects = [];
     const win = m.layers.find((l) => l.id === "xj-window");
     if (win) rects.push([win.x, win.y, win.w, win.h]);
@@ -116,6 +119,35 @@
     }
     g.restore();
   }
+  function nameTag(g, name, cx, topY) {  // 名牌在頭上（坐在桌後時不會壓到桌面）
+    g.save(); g.font = "bold 9px sans-serif"; g.textAlign = "center";
+    const tw = g.measureText(name).width + 6;
+    g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(cx - tw / 2, topY - 13, tw, 12);
+    g.fillStyle = "#fff"; g.fillText(name, cx, topY - 4); g.restore();
+  }
+  function sceneFx(g, now) {
+    // 冒煙：一團團半透明白霧往上飄（湯屋水面、餐廳爐子）
+    for (const [rx, ry, rw, rh] of sceneMode.steam || []) {
+      for (let i = 0; i < 7; i++) {
+        const p = ((now / 4200) + i / 7) % 1;
+        const x = rx + ((i * 37) % 100) / 100 * rw + Math.sin(now / 1700 + i) * 4;
+        const y = ry + rh - p * rh;
+        const r = 5 + p * 10;
+        g.fillStyle = `rgba(255,255,255,${0.22 * Math.sin(p * Math.PI)})`;
+        g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      }
+    }
+    // 花瓣：從櫻花樹飄落
+    for (const [rx, ry, rw, rh] of sceneMode.petals || []) {
+      for (let i = 0; i < 10; i++) {
+        const p = ((now / 9000) + i / 10) % 1;
+        const x = rx + ((i * 53) % 100) / 100 * rw + p * 40 + Math.sin(now / 1300 + i * 2) * 6;
+        const y = ry + p * rh;
+        g.fillStyle = `rgba(255,190,210,${0.85 * Math.sin(p * Math.PI)})`;
+        g.beginPath(); g.ellipse(x, y, 2.2, 1.4, now / 600 + i, 0, TAU); g.fill();
+      }
+    }
+  }
   function render(now) {
     if (!m) return;
     const anim = animOn();
@@ -131,7 +163,15 @@
     if (slide && slideP >= 1) slide = null;
     for (const it of items) {
       let { x, y, w, h } = it;
-      if (!anim || it.kind === "plain") { g.drawImage(it.im, x, y, w, h); continue; }
+      if (it.frames && anim) it.im = it.frames[Math.floor(now / (it.ms || 500)) % it.frames.length];  // 多格動畫（吃飯、泡湯、走路）
+      if (!anim || it.kind === "plain") { g.drawImage(it.im, x, y, w, h); if (it.name) nameTag(g, it.name, x + w / 2, y); continue; }
+      if (it.kind === "npc") {
+        // 鄰居：呼吸＋原地輕輕左右走動，腳下名牌
+        if (!it.still) x += Math.sin(now / 9000 * TAU + it.phase) * 5;  // 坐著、泡著的不走動
+        y += Math.sin(now / 3200 * TAU + it.phase) * (it.still ? 0.6 : 1.1);
+        g.drawImage(it.im, x, y, w, h);
+        continue;
+      }
       if (it.kind === "char") {
         if (slide) { const e = ease(slideP); x = slide.fx + (x - slide.fx) * e; y = slide.fy + (y - slide.fy) * e; }
         y += Math.sin(now / 3500 * TAU) * 1.2;  // 呼吸
@@ -149,6 +189,10 @@
         g.drawImage(it.im, -w / 2, -h, w, h); g.restore();
       }
     }
+    for (const it of items) {  // 名牌最後畫，不會被別人蓋住
+      if (it.name && anim) nameTag(g, it.name, it.x + it.w / 2 + (it.still ? 0 : Math.sin(now / 9000 * TAU + it.phase) * 5), it.y);
+    }
+    if (sceneMode && anim) sceneFx(g, now);
     if (room.asleep) {
       g.fillStyle = "rgba(14,20,52,0.8)"; g.fillRect(0, 0, W, H);
       glow(g, shift, 1);
@@ -275,7 +319,10 @@
     btnFind = mk("找她", "放大到大肥魚身上", () => {
       // 她出門時改成捲到下方小鎮地圖
       const town = document.getElementById("s-town");
-      if (room && !room.asleep && room.where !== "home") { if (town && !town.hidden) town.scrollIntoView({ behavior: "smooth" }); }
+      if (!sceneMode && room && !room.asleep && room.where !== "home") {
+        if (window.dafeiyuScenes?.goHer()) return;  // 切到她所在的場景；沒有場景圖（例：去鄰居家）才捲到地圖
+        if (town && !town.hidden) town.scrollIntoView({ behavior: "smooth" });
+      }
       else if (m) findHer();
     });
     const hint = document.createElement("span"); hint.className = "room-hint"; hint.textContent = "滾輪／兩指縮放，放大後可拖曳；點兩下放大";
@@ -284,12 +331,17 @@
   }
   function syncButtons() {
     if (!btnFind) return;
+    if (sceneMode) {
+      const has = !!charItem();
+      btnFind.disabled = !has; btnFind.textContent = has ? "找她" : "她不在這裡";
+      return;
+    }
     const away = !room.asleep && room.where !== "home";
     const has = !!charItem();
     const town = document.getElementById("s-town");
     const canTown = away && town && !town.hidden;
     btnFind.disabled = canTown ? false : away || !has;
-    btnFind.textContent = canTown ? "看她在鎮上哪" : away || !has ? "她不在家" : room.asleep ? "看她睡覺" : "找她";
+    btnFind.textContent = canTown ? "看她在哪" : away || !has ? "她不在家" : room.asleep ? "看她睡覺" : "找她";
   }
 
   // 小鎮地圖（town.js）晚一點才顯示，顯示後重新決定按鈕文字
@@ -301,8 +353,11 @@
     const seq = ++prepSeq;
     const p = await prepare(r);
     if (seq !== prepSeq) return;  // 有更新的資料先到了
+    weather = (extra && extra.weather) || "";
+    home = { m: p.mm, bg: p.bgImg, room: r, items: p.out };
+    if (sceneMode) { if (!btnFind) { buildTools(); bindInput(); syncTouch(); } return; }  // 正在看別的場景：先存著，切回小屋再用
     const oldChar = charItem();
-    m = p.mm; bg = p.bgImg; room = r; weather = (extra && extra.weather) || "";
+    m = p.mm; bg = p.bgImg; room = r;
     items = p.out;
     const nc = charItem();
     if (animOn() && visible && oldChar && nc && Math.hypot(nc.x - oldChar.x, nc.y - oldChar.y) > 2) {
@@ -311,6 +366,25 @@
     if (!btnFind) { buildTools(); bindInput(); syncTouch(); }
     syncButtons(); clampView();
     render(performance.now()); request();  // 先同步畫一幀，分頁在背景時也不會是空白
+  };
+
+  // spec：{ size:[w,h], bg:Image, people:[{im,x,y,w,h,npc,name}], outdoor, steam:[[x,y,w,h]], petals:[[x,y,w,h]] }（場景單位）
+  api.showScene = (spec) => {
+    const same = sceneMode && sceneMode.key === spec.key;
+    sceneMode = spec;
+    m = { size: spec.size, layers: [] }; bg = spec.bg; room = { asleep: false, slots: [] };
+    items = spec.people.map((p, i) => ({ ...p, kind: p.plain ? "plain" : p.npc ? "npc" : "char", phase: i * 1.9 }));
+    slide = null;
+    if (!same) view = { s: 1, tx: 0, ty: 0 };
+    if (!btnFind) { buildTools(); bindInput(); }
+    syncTouch(); syncButtons(); clampView(); render(performance.now()); request();
+  };
+  api.showHome = () => {
+    if (!sceneMode) return;
+    sceneMode = null; view = { s: 1, tx: 0, ty: 0 };
+    if (!home) { m = null; bg = null; items = []; ctx.clearRect(0, 0, canvas.width, canvas.height); return; }  // 小屋資料還沒到：先清空，room.js 的資料一到就畫
+    m = home.m; bg = home.bg; room = home.room; items = home.items;
+    syncTouch(); syncButtons(); clampView(); render(performance.now()); request();
   };
 
   document.addEventListener("visibilitychange", () => { visible = !document.hidden; if (visible) request(); });
