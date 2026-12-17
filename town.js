@@ -70,7 +70,10 @@
   }
   async function refresh() {
     const sec = $("s-town"); if (!sec) return;
-    const town = (await getData())?.room?.town;
+    const room = (await getData())?.room;
+    const town = room?.town;
+    // 房間頁的場景切換（scenes.js）也用這份資料，免得再抓一次
+    document.dispatchEvent(new CustomEvent("dafeiyu-room", { detail: room || null }));
     sec.hidden = !town;
     if (town) render(town);
   }

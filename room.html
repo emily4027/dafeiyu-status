@@ -16,6 +16,12 @@
   .room-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
   .room-tools button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
   .room-tools button:disabled { opacity: .5; cursor: default; }
+  .scene-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .scene-tabs button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  .scene-tabs button.on { background: var(--c2); border-color: var(--c2); color: #fff; }
+  #scene-canvas { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; background: #222; image-rendering: auto; }
+  #room-canvas[hidden], #scene-canvas[hidden], .scene-out .room-tools { display: none; }
+  #scene-canvas.night { filter: brightness(.6) saturate(.85); }
   .room-hint { color: var(--sub); font-size: 12px; }
   .goal-bar { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; margin: 4px 0; }
   .goal-bar i { display: block; height: 100%; background: var(--c2); width: 0; }
@@ -26,6 +32,7 @@
 <div class="wrap room-wrap">
   <header><h1>🏠 大肥魚的小屋</h1><a class="meta" href="./">← 回近況頁</a></header>
   <div class="card" id="room-box" hidden>
+    <div class="scene-tabs" id="scene-tabs" role="group" aria-label="切換場景"></div>
     <canvas id="room-canvas" width="960" height="640" aria-label="大肥魚的像素房間"></canvas>
     <div class="now-line" id="room-line" style="margin-top:8px"></div>
     <div class="note" id="room-meta"></div>
@@ -45,6 +52,7 @@
 </div>
 <script src="room.js?v=4"></script>
 <script src="room-anim.js?v=2"></script>
-<script src="town.js?v=2"></script>
+<script src="scenes.js?v=2"></script>
+<script src="town.js?v=3"></script>
 </body>
 </html>
