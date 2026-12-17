@@ -199,12 +199,12 @@
       if (it.frames && anim) it.im = it.frames[frameAt(it, now)];  // 多格動畫（吃飯、泡湯、走路、眨眼）
       if (!anim || it.kind === "plain") { g.drawImage(it.im, x, y, w, h); if (it.name) nameTag(g, it.name, x + w / 2, y); continue; }
       if (it.kind === "npc" || (sceneMode && it.kind === "char")) {  // 鄰居在小屋（串門子）也照場景畫法
-        // 場景裡的人：腳踩地（不整個人上下左右移動），只有身體輕輕起伏；站著的腳下有影子
+        // 場景裡的人：腳踩地、不上下動（使用者 12/17：看起來在飄），只靠眨眼等動作格；站著的腳下有影子
         if (it.shadow) {
           g.fillStyle = "rgba(0,0,0,0.18)";
           g.beginPath(); g.ellipse(x + w / 2, it.shadow - 1, Math.min(w * 0.3, 16), 3.2, 0, 0, TAU); g.fill();  // shadow＝腳底 y
         }
-        const s = 1 + Math.sin(now / 3200 * TAU + it.phase) * 0.012;
+        const s = 1;
         if (it.clip) {  // 被畫在地板圖裡的東西（牆、池邊）擋住：只畫到 clip 這條線，像下半身被遮住
           g.save(); g.beginPath(); g.rect(x - 4, y - 40, w + 8, Math.max(0, it.clip - (y - 40))); g.clip();
           g.drawImage(it.im, x, y + h * (1 - s), w, h * s); g.restore();
@@ -213,7 +213,6 @@
       }
       if (it.kind === "char") {
         if (slide) { const e = ease(slideP); x = slide.fx + (x - slide.fx) * e; y = slide.fy + (y - slide.fy) * e; }
-        y += Math.sin(now / 3500 * TAU) * 1.2;  // 呼吸
         g.drawImage(it.im, x, y, w, h);
       } else if (it.kind === "fish") {
         const tank = m.layers.find((l) => l.id === "xj-tank") || { x: x - 20, w: 100 };
