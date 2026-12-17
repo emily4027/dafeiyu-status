@@ -12,6 +12,11 @@
 <style>
   .room-wrap { max-width: 1000px; margin: 0 auto; }
   #room-canvas { width: 100%; border-radius: 8px; border: 1px solid var(--line); display: block; background: #222; }
+  #room-canvas { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .room-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .room-tools button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; }
+  .room-tools button:disabled { opacity: .5; cursor: default; }
+  .room-hint { color: var(--sub); font-size: 12px; }
   .goal-bar { height: 10px; background: var(--grid); border-radius: 5px; overflow: hidden; margin: 4px 0; }
   .goal-bar i { display: block; height: 100%; background: var(--c2); width: 0; }
   .credit { color: var(--sub); font-size: 12px; margin-top: 18px; }
@@ -28,8 +33,18 @@
     <div class="note">房間裡的家具：<span id="room-items"></span></div>
     <div class="note" id="room-dex" hidden>圖鑑：<span></span></div>
   </div>
+  <section id="s-town" hidden><h2>🗺️ 小鎮</h2>
+    <div class="card">
+      <div class="town-map" id="town-map"><img src="town/map.webp" alt="小鎮地圖：大肥魚的家、小賣部、公園、電玩城、湯屋、餐廳和三位鄰居的家" width="1536" height="1024"><div id="town-pins"></div></div>
+      <div class="note" id="town-meta"></div>
+      <ul class="town-list" id="town-list"></ul>
+      <div class="note">鄰居 GPT、Gemini、Claude 是鎮上的同人擬人角色，跟 ChatGPT、Gemini、Claude 等產品與公司無關。鄰居造型：ZipZipPipe（CC BY-NC-SA 4.0）；大肥魚造型：Cabin World by VADS（CC BY 4.0）；地圖與頭像由 GPT 依原造型繪製。</div>
+    </div>
+  </section>
   <p class="credit">美術：<a href="https://github.com/BabyBus2022/cabin-world">Cabin World</a> by VADS（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，已修改）；前院花圃、花、花瓶、河魚為原創圖。</p>
 </div>
-<script src="room.js?v=3"></script>
+<script src="room.js?v=4"></script>
+<script src="room-anim.js?v=2"></script>
+<script src="town.js?v=2"></script>
 </body>
 </html>

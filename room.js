@@ -162,8 +162,16 @@
     const room = data?.room;
     const box = $("room-box"); if (box) box.hidden = !room;
     if (!room) return;
-    await draw(canvas, { ...room, pet_fish: !!data?.pets?.fish?.name }); text(room, data.generated_at);
+    const view = { ...room, pet_fish: !!data?.pets?.fish?.name };
+    // room-anim.js（縮放與動畫）有載入就交給它畫；沒載入或出錯就用靜態畫法
+    let handled = false;
+    if (typeof api.hook === "function") {
+      try { await api.hook(view, { weather: room.weather || data?.cabin?.weather || "", temp: data?.cabin?.temp }); handled = true; } catch (e) { console.warn("room-anim", e); }
+    }
+    if (!handled) await draw(canvas, view);
+    text(room, data.generated_at);
   }
-  window.dafeiyuRoom = { draw, refresh, scene };
+  const api = { draw, refresh, scene, slotShift, load, getManifest, hook: null };
+  window.dafeiyuRoom = api;
   refresh(); setInterval(refresh, 60000);
 })();
