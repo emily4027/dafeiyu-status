@@ -258,7 +258,25 @@
     b.addEventListener("click", () => show(code, true));
     buttons[code] = b; bar.appendChild(b);
   }
+  // 來大肥魚家串門子的鄰居（town 地點 xjhome）：畫在小屋客廳空地，站著、有名牌（小屋單位跟場景一樣，人物同高）
+  const HOME_GUEST_SPOTS = [[490, 505], [580, 478], [290, 525]];
+  async function homeGuests(r) {
+    if (!r || r.asleep) return [];
+    const raw = Array.isArray(r.town?.npcs) ? r.town.npcs : [];
+    const seen = new Set();  // 同一位只畫一次
+    const list = raw.filter((n) => n && n.place === "xjhome" && own(NPCS, n.id) && n.act !== "sleep" && !seen.has(n.id) && seen.add(n.id));
+    if (!list.length) return [];
+    npcPoses ||= await getJson("room/npc/npc_poses.json");
+    const out = [];
+    for (const [i, n] of list.slice(0, HOME_GUEST_SPOTS.length).entries()) {
+      const sp = await npcSprite(n.id, "stand", HOME_GUEST_SPOTS[i]);
+      if (sp) out.push({ ...sp, kind: "npc", npc: true, name: NPCS[n.id], phase: 3 + i * 1.9 });
+    }
+    return out;
+  }
+
   window.dafeiyuScenes = {
+    homeGuests,
     goHer() { const here = herPlace(room); if (!here || here === "home") return false; show(here, true); return true; },
     spots: SPOTS,  // 檢查位置用（開發者工具）
   };

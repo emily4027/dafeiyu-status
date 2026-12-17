@@ -72,6 +72,26 @@
     g.globalCompositeOperation = "source-over";
   }
 
+  // ---------- 晚上：屋外變暗，屋裡開燈（只淡淡暗一點、帶暖光） ----------
+  // 小屋的屋內範圍（場景單位，960×640）：上半兩間房、下半客廳；其他室內場景整張都算屋內，公園整張屋外
+  const CABIN_INDOOR = [[65, 5, 750, 245], [65, 250, 827, 330]];  // 不可重疊（evenodd 挖洞）
+  function nightShade(g, W, H, night) {
+    const inside = sceneMode ? (sceneMode.outdoor ? [] : [[0, 0, W, H]]) : CABIN_INDOOR;
+    g.save();
+    g.beginPath(); g.rect(0, 0, W, H);
+    for (const [x, y, w, h] of inside) g.rect(x, y, w, h);  // evenodd：屋內變成洞
+    g.clip("evenodd");
+    g.fillStyle = `rgba(16,26,72,${0.4 * night})`; g.fillRect(0, 0, W, H);
+    g.restore();
+    if (!inside.length) return;
+    g.save(); g.beginPath();
+    for (const [x, y, w, h] of inside) g.rect(x, y, w, h);
+    g.clip();
+    g.fillStyle = `rgba(16,26,72,${0.1 * night})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = `rgba(255,190,110,${0.08 * night})`; g.fillRect(0, 0, W, H);  // 燈光的暖色
+    g.restore();
+  }
+
   // ---------- 下雨 ----------
   function isRaining() {
     const w = qs.get("weather") || weather || "";
@@ -174,7 +194,7 @@
       let { x, y, w, h } = it;
       if (it.frames && anim) it.im = it.frames[frameAt(it, now)];  // 多格動畫（吃飯、泡湯、走路、眨眼）
       if (!anim || it.kind === "plain") { g.drawImage(it.im, x, y, w, h); if (it.name) nameTag(g, it.name, x + w / 2, y); continue; }
-      if (sceneMode && (it.kind === "npc" || it.kind === "char")) {
+      if (it.kind === "npc" || (sceneMode && it.kind === "char")) {  // 鄰居在小屋（串門子）也照場景畫法
         // 場景裡的人：腳踩地（不整個人上下左右移動），只有身體輕輕起伏；站著的腳下有影子
         if (it.shadow) {
           g.fillStyle = "rgba(0,0,0,0.18)";
@@ -215,7 +235,7 @@
     } else if (anim) {
       const { warm, night } = lightAt(localHour());
       if (warm > 0) { g.fillStyle = `rgba(255,140,50,${0.14 * warm})`; g.fillRect(0, 0, W, H); }
-      if (night > 0) { g.fillStyle = `rgba(16,26,72,${0.4 * night})`; g.fillRect(0, 0, W, H); glow(g, shift, 0.6 * night); }
+      if (night > 0) { nightShade(g, W, H, night); glow(g, shift, 0.6 * night); }
     }
     if (anim && isRaining()) drawRain(g, now);
   }
@@ -367,6 +387,9 @@
   api.hook = async (r, extra) => {
     const seq = ++prepSeq;
     const p = await prepare(r);
+    let guests = [];  // 來串門子的鄰居；出錯就不畫客人，小屋照常更新
+    try { guests = (await window.dafeiyuScenes?.homeGuests?.(r)) || []; } catch (e) { console.warn("homeGuests", e); }
+    if (guests.length) { p.out.push(...guests); p.out.sort((a, b) => a.depth - b.depth); }
     if (seq !== prepSeq) return;  // 有更新的資料先到了
     weather = (extra && extra.weather) || "";
     home = { m: p.mm, bg: p.bgImg, room: r, items: p.out };
