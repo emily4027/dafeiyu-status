@@ -1,4 +1,5 @@
-// 房間頁的場景切換：她在哪個場景就切到哪（小屋、公園、小賣部、電玩城、湯屋、餐廳），也可以自己點按鈕看其他場景。
+// 房間頁的場景切換：她在哪個場景就切到哪（小屋、公園、小賣部、電玩城、湯屋、餐廳、三位鄰居的家），也可以自己點按鈕看其他場景。
+// 鄰居的家是另外生的整張室內圖（家具畫在圖裡，沒有前景圖層）。
 // 小屋沿用 room.js／room-anim.js；其他場景是原版 Cabin World 圖層合成的底圖（tools/build_scenes.py），
 // 交給 room-anim.js 的 showScene 用同一套縮放、拖曳與動畫來畫。
 // 人物照「正在做的事」擺：吃飯坐在餐桌後、泡湯泡在池裡、玩遊戲站在機台前……
@@ -8,7 +9,9 @@
   const roomCanvas = document.getElementById("room-canvas");
   const bar = document.getElementById("scene-tabs");
   if (!roomCanvas || !bar) return;
-  const TABS = { home: "🏠 小屋", park: "🌳 公園", shop: "🏪 小賣部", arcade: "🕹️ 電玩城", onsen: "♨️ 湯屋", restaurant: "🍽️ 餐廳" };
+  const TABS = { home: "🏠 小屋", park: "🌳 公園", shop: "🏪 小賣部", arcade: "🕹️ 電玩城", onsen: "♨️ 湯屋", restaurant: "🍽️ 餐廳",
+    home_gpt: "🍀 GPT 家", home_gemini: "⭐ Gemini 家", home_claude: "📚 Claude 家" };
+  const HOST = { home_gpt: "gpt", home_gemini: "gemini", home_claude: "claude" };  // 誰的家
   const NPCS = { gpt: "GPT", gemini: "Gemini", claude: "Claude" };
   const ACTS = {
     buy_drink: "買飲料", chores: "做家事", dinner: "聚餐", eat: "吃東西", leave_note: "留了便條", play: "玩",
@@ -43,12 +46,26 @@
       work: [[300, 205], [816, 205]],  // 廚房爐子前、點餐台前
       stand: [[330, 470], [620, 470], [690, 520], [600, 540]],
     },
+    // 鄰居的家（家具畫在圖裡）：guest＝待客桌兩側的椅子（她和主人各坐一邊），read＝閱讀扶手椅，chores＝廚房流理台前
+    home_gpt: {
+      guest: [[81, 412, 420], [256, 412, 420]], read: [[741, 431, 440]], chores: [[294, 269]],
+      stand: [[437, 500], [562, 487], [375, 350], [650, 380]],
+    },
+    home_gemini: {
+      guest: [[134, 375, 385], [262, 375, 385]], read: [[790, 450, 460], [612, 287, 295]], chores: [[156, 281]],
+      stand: [[475, 487], [350, 512], [625, 437], [450, 330]],
+    },
+    home_claude: {
+      guest: [[98, 394, 400], [282, 394, 400], [190, 462, 470]], read: [[800, 406, 415]], chores: [[181, 269]],
+      stand: [[475, 487], [594, 437], [387, 350], [640, 330]],
+    },
   };
   // 她的活動代碼（行程 use）→ [位置組, 姿勢]；沒列到的用 stand、站姿
   const HER = Object.assign(Object.create(null), {
     meal: ["eat", "eat_s"], soak: ["soak", "soak"], shower: ["shower", "yukata_s"],
     watch_clouds: ["bench", "sit_s"], shade: ["shade", "sit_s"], swing: ["swing", "sit_s"], rock: ["rider", "sit_s"],
     fish: ["bank", "stand"], skip_stones: ["bank", "stand"], watch_butterfly: ["flowers", "stand"], walk: ["walk", "walk_s"],
+    visit: ["guest", "sit_s"],  // 去鄰居家串門子：坐待客桌
   });
   const STANDING = new Set(["stand", "walk", "walk_s", "back", "play_back", "yukata_s", "yukata_stand"]);  // 站著的腳下畫影子
   const own = (obj, key) => (obj && Object.hasOwn(obj, key) ? obj[key] : undefined);  // 代碼像 "constructor" 也不會取到內建函式
@@ -60,6 +77,10 @@
     shop: { work: ["work", "stand"], buy_drink: ["fridge", "play_back"] },
     park: { walk: ["walk", "walk"], read: ["read", "sit_read"], rest: ["bench", "sit_read"], play: ["play", "stand"] },
   };
+  // 在誰家裡：串門子或招待客人坐待客桌、看書休息坐閱讀椅、做家事站廚房；睡覺不畫人（只在說明寫）
+  const HOME_ACT = { visit: ["guest", "sit_eat"], dinner: ["guest", "sit_eat"], read: ["read", "sit_read"],
+    rest: ["read", "sit_read"], chores: ["chores", "stand"] };
+  for (const code of Object.keys(HOST)) NPC_ACT[code] = HOME_ACT;
   const FX = {
     park: { outdoor: true, petals: [[0, 0, 190, 230], [880, 0, 80, 140]] },
     onsen: { steam: [[60, 40, 640, 200]] },
@@ -147,6 +168,7 @@
     }
     const npcs = (room?.town?.npcs || []).filter((n) => n.place === code && NPCS[n.id]);
     for (const n of npcs) {
+      if (n.act === "sleep") continue;  // 在家睡覺：不畫人
       const fallback = code === "onsen" ? "yukata_stand" : "stand";
       const [group, pose] = own(NPC_ACT[code], n.act) || ["stand", fallback];
       const got = take(code, group, used);
@@ -161,7 +183,8 @@
     if (my !== seq) return;  // 載圖時又切走了
     const all = [...people, ...fronts.filter(Boolean)].sort((a, b) => a.depth - b.depth);  // 近的蓋住遠的
     api.showScene({ key: code, size: info.size, bg: bgImg, people: all, ...(FX[code] || {}) });
-    const others = npcs.map((n) => NPCS[n.id] + (ACTS[n.act] ? "（" + ACTS[n.act] + "）" : ""));
+    const others = npcs.map((n) => NPCS[n.id] + (n.act === "visit" && HOST[code] === n.id ? (hereHer ? "（招待大肥魚）" : "（招待客人）")
+      : ACTS[n.act] ? "（" + ACTS[n.act] + "）" : ""));
     const who = [hereHer ? "大肥魚在這裡" : "大肥魚不在這裡"];
     if (others.length) who.push("鄰居：" + others.join("、"));
     note.textContent = who.join("；"); note.hidden = false;

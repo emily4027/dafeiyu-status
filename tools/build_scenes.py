@@ -1,7 +1,9 @@
 """把原版 Cabin World 的場景圖層（baked/*.layers.json）合成成房間頁用的靜態場景圖。
 
-用法：python tools/build_scenes.py <Cabin World 的 game/assets 路徑>
+用法：python tools/build_scenes.py <Cabin World 的 game/assets 路徑> [homes=<鄰居家原圖資料夾>]
 輸出：room/scenes/<地點代碼>.webp 與 room/scenes/scenes.json（每張圖的場景尺寸）。
+鄰居家（home_gpt、home_gemini、home_claude）是另外生的整張室內圖（家具畫在圖裡），
+給 homes= 就從該資料夾的 <代碼>.png 重做；沒給就沿用 scenes.json 裡已有的鄰居家。
 """
 import json
 import sys
@@ -69,9 +71,30 @@ def layer_image(base, layer):
     return img.resize((W, H), Image.LANCZOS)
 
 
-def build(assets, out_dir):
+HOMES = ("home_gpt", "home_gemini", "home_claude")
+HOME_SIZE = (960, 640)  # 鄰居家的場景單位（同房間）
+
+
+def build_homes(src, out_dir, meta):
+    """鄰居家整張圖 → <代碼>.webp（OUT_SCALE 倍），家具都在圖裡，所以沒有 front 圖層。"""
+    for code in HOMES:
+        path = Path(src) / f"{code}.png"
+        if not path.exists():
+            continue
+        img = Image.open(path).convert("RGB").resize(
+            (round(HOME_SIZE[0] * OUT_SCALE), round(HOME_SIZE[1] * OUT_SCALE)), Image.LANCZOS)
+        img.save(out_dir / f"{code}.webp", quality=88)
+        meta[code] = {"file": f"{code}.webp", "size": list(HOME_SIZE), "front": [], "objects": {}}
+        print(code, img.size)
+
+
+def build(assets, out_dir, homes=None):
     baked = assets / "baked"
-    meta = {}
+    old = out_dir / "scenes.json"
+    old = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}
+    meta = {code: old[code] for code in HOMES if code in old}  # 沒給 homes= 就保留原本的鄰居家
+    if homes:
+        build_homes(homes, out_dir, meta)
     for code, name in SCENES.items():
         spec = json.loads((baked / f"{name}.layers.json").read_text(encoding="utf-8"))
         g = spec["ground"]
@@ -140,7 +163,8 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent / "room"
     out = root / "scenes"
     out.mkdir(parents=True, exist_ok=True)
-    build(Path(sys.argv[1]), out)
+    homes = next((arg.split("=", 1)[1] for arg in sys.argv[2:] if arg.startswith("homes=")), None)
+    build(Path(sys.argv[1]), out, homes)
     actors = root / "actors"
     actors.mkdir(exist_ok=True)
     build_actors(Path(sys.argv[1]), actors)

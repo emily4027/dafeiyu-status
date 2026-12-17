@@ -1171,5 +1171,32 @@
     104
    ]
   }
+ },
+ "home_gpt": {
+  "file": "home_gpt.webp",
+  "size": [
+   960,
+   640
+  ],
+  "front": [],
+  "objects": {}
+ },
+ "home_gemini": {
+  "file": "home_gemini.webp",
+  "size": [
+   960,
+   640
+  ],
+  "front": [],
+  "objects": {}
+ },
+ "home_claude": {
+  "file": "home_claude.webp",
+  "size": [
+   960,
+   640
+  ],
+  "front": [],
+  "objects": {}
  }
 }
