@@ -23,7 +23,7 @@
   // 第 4 個數字＝裁切線 y：被地板圖裡的牆或池邊擋住時，只畫這條線以上（家具都是獨立圖層，會自己照深度擋）
   const SPOTS = {
     park: {
-      bench: [[224, 96, 110]], swing: [[277, 204, 225]], rider: [[293, 468, 505]], shade: [[118, 214]],
+      bench: [[224, 96, 110]], swing: [[277, 204, 225]], rider: [[320, 462, 515]], shade: [[118, 214]],
       walk: [[300, 350], [700, 375], [462, 520], [140, 350]],  // 步道上
       play: [[452, 240], [649, 245], [277, 245]],
       bank: [[770, 330], [760, 560]], flowers: [[470, 330]],
@@ -71,7 +71,7 @@
   // 她的活動代碼（行程 use）→ [位置組, 姿勢]；沒列到的用 stand、站姿
   const HER = Object.assign(Object.create(null), {
     meal: ["eat", "eat_s"], soak: ["soak", "soak"], shower: ["shower", "yukata_s"],
-    watch_clouds: ["bench", "sit_s"], shade: ["shade", "sit_s"], swing: ["swing", "sit_s"], rock: ["rider", "sit_side_l"],
+    watch_clouds: ["bench", "sit_s"], shade: ["shade", "sit_s"], swing: ["swing", "sit_s"], rock: ["rider", "ride"],  // 跨坐（使用者 12/17：側坐不合邏輯）
     fish: ["bank", "stand"], skip_stones: ["bank", "stand"], watch_butterfly: ["flowers", "stand"], walk: ["walk", "walk_s"],
     visit: ["guest", "sit_s"],  // 去鄰居家串門子：坐待客桌
   });
@@ -160,10 +160,8 @@
     return null;
   }
   // 她的圖：actors.json 的動作（2 倍圖、錨點），或房間的站姿
-  // 小屋房間原有的姿勢圖（1 倍、場景單位＝像素）：鯨魚搖搖樂側坐（使用者 12/17：鯨魚是側面，要側坐；鯨魚頭朝左）
-  const ROOM_POSES = { sit_side_l: { frames: ["../pose_sit_left.png"], ms: 0, w: 81, h: 81, ax: 43, ay: 62 } };  // 面向左＝朝鯨魚頭
   async function herSprite(pose, spot) {
-    const a = actors[pose] || ROOM_POSES[pose];
+    const a = actors[pose];
     if (a) {
       const frames = (await Promise.all(a.frames.map((f) => load("room/actors/" + f)))).filter(Boolean);
       if (!frames.length) return null;
@@ -195,6 +193,7 @@
       actors || getJson("room/actors/actors.json"), npcPoses || getJson("room/npc/npc_poses.json")]);
     const info = meta[code]; if (!info) return;
     const used = new Set(), people = [];
+    let rider = null;
     const hereHer = herPlace(room) === code;
     if (hereHer) {
       const act = room?.town?.her_act || "";
@@ -204,6 +203,7 @@
       const got = take(code, group, used);
       const sp = got && grow(await herSprite(got.group === group ? pose : "stand", got.spot), got.spot, PEOPLE_SCALE[code] || 1);
       if (sp) people.push(sp);
+      if (code === "park" && got?.group === "rider") rider = sp;
     }
     const npcs = (room?.town?.npcs || []).filter((n) => n.place === code && NPCS[n.id]);
     const herBusy = hereHer && isWork(room?.town?.her_act) && !!TASKS[code];
@@ -227,6 +227,17 @@
       const im = await load("room/scenes/" + f.file);
       return im && { im, x: f.x, y: f.y, w: f.w, h: f.h, depth: f.depth, plain: true };
     }));
+    // 鯨魚圖左上角（x 15～53、頂端 13 列）是握把。只把握把疊回手前，鯨魚本體與座墊仍在近側腿後面。
+    if (rider) {
+      const whale = fronts[info.front.findIndex(f => f.file === "park_rider.png")];
+      if (whale) {
+        const grip = document.createElement("canvas");
+        grip.width = whale.im.width;
+        grip.height = 13;
+        grip.getContext("2d").drawImage(whale.im, 15, 0, 39, 13, 15, 0, 39, 13);
+        fronts.push({ ...whale, im: grip, h: whale.h * grip.height / whale.im.height, depth: rider.depth + 1 });
+      }
+    }
     const bgImg = await load("room/scenes/" + info.file);
     if (my !== seq) return;  // 載圖時又切走了
     const all = [...people, ...fronts.filter(Boolean)].sort((a, b) => a.depth - b.depth);  // 近的蓋住遠的

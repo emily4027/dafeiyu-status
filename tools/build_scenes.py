@@ -92,6 +92,11 @@ def build_homes(src, out_dir, meta):
         print(code, img.size)
 
 
+# 網站自己重畫過的前景圖層（重建時保留，不用原版蓋回）：檔名 → 位置大小（場景單位）
+# park_rider：鯨魚搖搖樂加紅座墊（12/17 三方評分 cand_1，原圖 Data/Astrbot/outputs/whale_rider）
+REDRAWN = {"park_rider.png": {"x": 275, "y": 442.5, "w": 78, "h": 70}}
+
+
 def build(assets, out_dir, homes=None):
     baked = assets / "baked"
     old = out_dir / "scenes.json"
@@ -109,6 +114,9 @@ def build(assets, out_dir, homes=None):
             im = layer_image(baked, layer)
             if FRONT == "all" or lid.startswith(FRONT.get(code, ())):
                 name = f"{code}_{lid}.png"
+                if name in REDRAWN:  # 重畫過的圖層：不覆蓋圖檔，用重畫版的位置大小
+                    fronts.append({"file": name, **REDRAWN[name], "depth": layer["depth"]})
+                    continue
                 im.save(out_dir / name)
                 fronts.append({"file": name, "x": layer["x"], "y": layer["y"], "w": layer["w"], "h": layer["h"],
                                "depth": layer["depth"]})
