@@ -133,7 +133,7 @@
 
   // ---------- 畫面 ----------
   function sleepZ(g, now) {
-    const r = m.resident_sleep; if (!r) return;
+    const r = sceneMode ? sceneMode.asleep : m.resident_sleep; if (!r) return;
     g.save(); g.textAlign = "center"; g.fillStyle = "#fff"; g.font = "bold 12px monospace";
     for (let i = 0; i < 3; i++) {
       const p = ((now / 3600) + i / 3) % 1;
@@ -231,7 +231,9 @@
       if (it.name && anim) nameTag(g, it.name, it.x + it.w / 2, it.y);
     }
     if (sceneMode && anim) sceneFx(g, now);
-    if (room.asleep) {
+    if (sceneMode ? sceneMode.asleep : room.asleep) {  // 場景：主人在家睡覺也關燈
+      const win = sceneMode ? sceneMode.nightWin : cabinNight;
+      if (lightAt(localHour()).night > 0 && win?.complete && win.naturalWidth) g.drawImage(win, 0, 0, W, H);  // 關燈時窗外也是夜色
       g.fillStyle = "rgba(14,20,52,0.8)"; g.fillRect(0, 0, W, H);
       glow(g, shift, 1);
       if (anim) sleepZ(g, now);
@@ -409,7 +411,7 @@
     render(performance.now()); request();  // 先同步畫一幀，分頁在背景時也不會是空白
   };
 
-  // spec：{ size:[w,h], bg:Image, people:[{im,x,y,w,h,npc,name}], outdoor, steam:[[x,y,w,h]], petals:[[x,y,w,h]] }（場景單位）
+  // spec：{ size:[w,h], bg:Image, people:[{im,x,y,w,h,npc,name}], outdoor, steam:[[x,y,w,h]], petals:[[x,y,w,h]], asleep:{x,y}＝主人在家睡覺（關燈、Z 的位置） }（場景單位）
   api.showScene = (spec) => {
     const same = sceneMode && sceneMode.key === spec.key;
     sceneMode = spec;

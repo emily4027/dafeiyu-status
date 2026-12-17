@@ -117,6 +117,16 @@
   const HOME_ACT = { visit: ["guest", "sit_eat"], dinner: ["guest", "sit_eat"], read: ["read", "sit_read"],
     rest: ["read", "sit_read"], chores: ["chores", "stand"] };
   for (const code of Object.keys(HOST)) NPC_ACT[code] = HOME_ACT;
+  // 主人在家睡覺（使用者 12/18：睡覺卻沒人、燈還開著）：閉眼格的頭放枕頭上、被子以下不畫，屋裡關燈冒 Z
+  // [枕頭中心 x, 枕頭中心 y, 被子上緣 y]（場景單位，對照 home_*.webp 的床）
+  const BED = { home_gpt: [843, 157, 177], home_gemini: [843, 127, 143], home_claude: [807, 152, 177] };
+  async function sleeper(id, bed) {
+    const p = own(npcPoses, id + "_stand"); if (!p) return null;
+    const files = p.frames || [p.file];
+    const im = await load("room/npc/" + files[files.length > 1 ? 1 : 0]);  // 第 2 格是閉眼
+    if (!im) return null;
+    return { im, x: bed[0] - p.ax, y: bed[1] - 20, w: p.w, h: p.h, depth: bed[2], clip: bed[2] + 2 };
+  }
   const NIGHT_WIN = new Set(["shop", "home_gpt", "home_gemini", "home_claude"]);  // 有看得到外面的窗：晚上疊 <代碼>_night.png
   const FX = {
     park: { outdoor: true, petals: [[0, 0, 190, 230], [880, 0, 80, 140]] },
@@ -208,9 +218,14 @@
     }
     const npcs = (room?.town?.npcs || []).filter((n) => n.place === code && NPCS[n.id]);
     const herBusy = hereHer && isWork(room?.town?.her_act) && !!TASKS[code];
-    let workers = 0;
+    let workers = 0, asleep = null;
     for (const n of npcs) {
-      if (n.act === "sleep") continue;  // 在家睡覺：不畫人
+      if (n.act === "sleep") {  // 在自己家睡覺：躺床上、關燈；不在自己家（不該發生）就不畫
+        const bed = HOST[code] === n.id && BED[code];
+        const sp = bed && await sleeper(n.id, bed);
+        if (sp) { people.push({ ...sp, npc: true }); asleep = { x: bed[0] - 30, y: bed[1] - 12 }; }
+        continue;
+      }
       if (n.act === "work" && TASKS[code]) {  // 一起打工：做她沒在做的那種工作
         const [g, , pose] = coworkerTask(code, herBusy, workers++);
         const got = take(code, g, used);
@@ -243,7 +258,7 @@
     const nightWin = NIGHT_WIN.has(code) ? await load(`room/scenes/${code}_night.png`) : null;  // 窗外夜景
     if (my !== seq) return;  // 載圖時又切走了
     const all = [...people, ...fronts.filter(Boolean)].sort((a, b) => a.depth - b.depth);  // 近的蓋住遠的
-    api.showScene({ key: code, size: info.size, bg: bgImg, nightWin, people: all, ...(FX[code] || {}) });
+    api.showScene({ key: code, size: info.size, bg: bgImg, nightWin, people: all, asleep, ...(FX[code] || {}) });
     const others = npcs.map((n) => NPCS[n.id] + (n.act === "visit" && HOST[code] === n.id ? (hereHer ? "（招待大肥魚）" : "（招待客人）")
       : ACTS[n.act] ? "（" + ACTS[n.act] + "）" : ""));
     const who = [hereHer ? "大肥魚在這裡" : "大肥魚不在這裡"];
