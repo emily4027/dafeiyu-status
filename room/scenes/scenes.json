@@ -5,7 +5,72 @@
    960,
    640
   ],
-  "front": [],
+  "front": [
+   {
+    "file": "park_bench.png",
+    "x": 180,
+    "y": 45,
+    "w": 87.5,
+    "h": 61,
+    "depth": 106.25
+   },
+   {
+    "file": "park_carousel.png",
+    "x": 587,
+    "y": 114,
+    "w": 123.5,
+    "h": 109.5,
+    "depth": 206.875
+   },
+   {
+    "file": "park_swing.png",
+    "x": 227,
+    "y": 133,
+    "w": 100,
+    "h": 88.5,
+    "depth": 218.75
+   },
+   {
+    "file": "park_slide.png",
+    "x": 393,
+    "y": 116,
+    "w": 119,
+    "h": 102.5,
+    "depth": 218.75
+   },
+   {
+    "file": "park_lamp-east.png",
+    "x": 698,
+    "y": 300,
+    "w": 14,
+    "h": 44,
+    "depth": 344
+   },
+   {
+    "file": "park_lamp-west.png",
+    "x": 398,
+    "y": 350,
+    "w": 14,
+    "h": 44,
+    "depth": 394
+   },
+   {
+    "file": "park_seesaw.png",
+    "x": 125.5,
+    "y": 475,
+    "w": 112.5,
+    "h": 35.5,
+    "depth": 501.25
+   },
+   {
+    "file": "park_rider.png",
+    "x": 277.5,
+    "y": 446.5,
+    "w": 66,
+    "h": 66,
+    "depth": 510
+   }
+  ],
   "objects": {
    "bench": [
     180,
@@ -64,6 +129,142 @@
    427
   ],
   "front": [
+   {
+    "file": "shop_shop-light.png",
+    "x": 313,
+    "y": 68,
+    "w": 24,
+    "h": 12,
+    "depth": 78
+   },
+   {
+    "file": "shop_hot-cabinet.png",
+    "x": 359,
+    "y": 86.5,
+    "w": 46.5,
+    "h": 94,
+    "depth": 184
+   },
+   {
+    "file": "shop_snack-shelf.png",
+    "x": 40,
+    "y": 107,
+    "w": 84.5,
+    "h": 77,
+    "depth": 184.375
+   },
+   {
+    "file": "shop_food-shelf.png",
+    "x": 128,
+    "y": 108,
+    "w": 84.5,
+    "h": 76,
+    "depth": 184.375
+   },
+   {
+    "file": "shop_daily-shelf.png",
+    "x": 215,
+    "y": 109,
+    "w": 84.5,
+    "h": 75.5,
+    "depth": 184.375
+   },
+   {
+    "file": "shop_drink-fridge.png",
+    "x": 408,
+    "y": 88,
+    "w": 50,
+    "h": 96.5,
+    "depth": 184.375
+   },
+   {
+    "file": "shop_drink-fridge-2.png",
+    "x": 463,
+    "y": 88,
+    "w": 50,
+    "h": 96.5,
+    "depth": 184.375
+   },
+   {
+    "file": "shop_food-island.png",
+    "x": 59,
+    "y": 196,
+    "w": 84.5,
+    "h": 76,
+    "depth": 271.875
+   },
+   {
+    "file": "shop_snack-island.png",
+    "x": 147,
+    "y": 195,
+    "w": 84.5,
+    "h": 77,
+    "depth": 271.875
+   },
+   {
+    "file": "shop_daily-island.png",
+    "x": 364,
+    "y": 196,
+    "w": 84.5,
+    "h": 75.5,
+    "depth": 271.875
+   },
+   {
+    "file": "shop_snack-island-2.png",
+    "x": 452,
+    "y": 195,
+    "w": 84.5,
+    "h": 77,
+    "depth": 271.875
+   },
+   {
+    "file": "shop_bread-shelf.png",
+    "x": 256,
+    "y": 199,
+    "w": 84.5,
+    "h": 73.5,
+    "depth": 272
+   },
+   {
+    "file": "shop_long-bench.png",
+    "x": 569,
+    "y": 158,
+    "w": 29,
+    "h": 125,
+    "depth": 283
+   },
+   {
+    "file": "shop_produce.png",
+    "x": 53,
+    "y": 300,
+    "w": 75,
+    "h": 53,
+    "depth": 353.125
+   },
+   {
+    "file": "shop_sale-island.png",
+    "x": 134,
+    "y": 301,
+    "w": 75,
+    "h": 52,
+    "depth": 353.125
+   },
+   {
+    "file": "shop_magazines.png",
+    "x": 227,
+    "y": 315,
+    "w": 40.5,
+    "h": 38,
+    "depth": 353.125
+   },
+   {
+    "file": "shop_freezer.png",
+    "x": 370,
+    "y": 301,
+    "w": 62.5,
+    "h": 52,
+    "depth": 353.125
+   },
    {
     "file": "shop_counter-extension.png",
     "x": 450,
@@ -246,7 +447,128 @@
    1056,
    768
   ],
-  "front": [],
+  "front": [
+   {
+    "file": "arcade_chess-far-seat.png",
+    "x": 800,
+    "y": 182,
+    "w": 32,
+    "h": 42,
+    "depth": 224
+   },
+   {
+    "file": "arcade_chess-near-seat.png",
+    "x": 928,
+    "y": 182,
+    "w": 32,
+    "h": 42,
+    "depth": 224
+   },
+   {
+    "file": "arcade_arcade_xiangqi.png",
+    "x": 830,
+    "y": 131,
+    "w": 100,
+    "h": 93,
+    "depth": 224
+   },
+   {
+    "file": "arcade_arcade_blocks.png",
+    "x": 96,
+    "y": 184,
+    "w": 96,
+    "h": 168,
+    "depth": 352
+   },
+   {
+    "file": "arcade_arcade_mines.png",
+    "x": 256,
+    "y": 184,
+    "w": 96,
+    "h": 168,
+    "depth": 352
+   },
+   {
+    "file": "arcade_arcade_trophy.png",
+    "x": 448,
+    "y": 219,
+    "w": 96,
+    "h": 133,
+    "depth": 352
+   },
+   {
+    "file": "arcade_arcade_blocks_2.png",
+    "x": 352,
+    "y": 184,
+    "w": 96,
+    "h": 168,
+    "depth": 352
+   },
+   {
+    "file": "arcade_station-plant-a.png",
+    "x": 62,
+    "y": 367,
+    "w": 38,
+    "h": 49,
+    "depth": 416
+   },
+   {
+    "file": "arcade_station-plant-b.png",
+    "x": 542,
+    "y": 367,
+    "w": 38,
+    "h": 49,
+    "depth": 416
+   },
+   {
+    "file": "arcade_arcade_tickets.png",
+    "x": 96,
+    "y": 483,
+    "w": 160,
+    "h": 125,
+    "depth": 608
+   },
+   {
+    "file": "arcade_arcade_vending.png",
+    "x": 320,
+    "y": 499,
+    "w": 64,
+    "h": 109,
+    "depth": 608
+   },
+   {
+    "file": "arcade_arcade_bench.png",
+    "x": 448,
+    "y": 517,
+    "w": 128,
+    "h": 91,
+    "depth": 608
+   },
+   {
+    "file": "arcade_arcade_snake.png",
+    "x": 704,
+    "y": 476,
+    "w": 224,
+    "h": 164,
+    "depth": 640
+   },
+   {
+    "file": "arcade_station-plant-c.png",
+    "x": 964.5,
+    "y": 642,
+    "w": 23,
+    "h": 30,
+    "depth": 672
+   },
+   {
+    "file": "arcade_station-token-lamp.png",
+    "x": 62,
+    "y": 597,
+    "w": 67.5,
+    "h": 81,
+    "depth": 672
+   }
+  ],
   "objects": {
    "arcade_blocks": [
     96,
@@ -356,6 +678,174 @@
    640
   ],
   "front": [
+   {
+    "file": "restaurant_hood-a.png",
+    "x": 256.0,
+    "y": 96,
+    "w": 64,
+    "h": 32,
+    "depth": 128
+   },
+   {
+    "file": "restaurant_hood-b.png",
+    "x": 352.0,
+    "y": 96,
+    "w": 64,
+    "h": 32,
+    "depth": 128
+   },
+   {
+    "file": "restaurant_rice-cooker.png",
+    "x": 160.0,
+    "y": 128,
+    "w": 32,
+    "h": 32,
+    "depth": 160
+   },
+   {
+    "file": "restaurant_seasoning.png",
+    "x": 192.0,
+    "y": 128,
+    "w": 32,
+    "h": 32,
+    "depth": 160
+   },
+   {
+    "file": "restaurant_sink.png",
+    "x": 64.0,
+    "y": 116,
+    "w": 64,
+    "h": 76,
+    "depth": 192
+   },
+   {
+    "file": "restaurant_prep.png",
+    "x": 128.0,
+    "y": 134,
+    "w": 64,
+    "h": 58,
+    "depth": 192
+   },
+   {
+    "file": "restaurant_stove-a.png",
+    "x": 248.0,
+    "y": 112,
+    "w": 80,
+    "h": 80,
+    "depth": 192
+   },
+   {
+    "file": "restaurant_stove-b.png",
+    "x": 344.0,
+    "y": 112,
+    "w": 80,
+    "h": 80,
+    "depth": 192
+   },
+   {
+    "file": "restaurant_fridge.png",
+    "x": 514.0,
+    "y": 92,
+    "w": 60,
+    "h": 100,
+    "depth": 192
+   },
+   {
+    "file": "restaurant_crockery.png",
+    "x": 608.0,
+    "y": 112,
+    "w": 64,
+    "h": 80,
+    "depth": 192
+   },
+   {
+    "file": "restaurant_order.png",
+    "x": 736.0,
+    "y": 108,
+    "w": 160,
+    "h": 84,
+    "depth": 192
+   },
+   {
+    "file": "restaurant_oven.png",
+    "x": 64.0,
+    "y": 192,
+    "w": 64,
+    "h": 64,
+    "depth": 256
+   },
+   {
+    "file": "restaurant_fryer.png",
+    "x": 156.0,
+    "y": 196,
+    "w": 40,
+    "h": 60,
+    "depth": 256
+   },
+   {
+    "file": "restaurant_sushi-prep.png",
+    "x": 352.0,
+    "y": 198,
+    "w": 64,
+    "h": 58,
+    "depth": 256
+   },
+   {
+    "file": "restaurant_pickup.png",
+    "x": 512.0,
+    "y": 192,
+    "w": 96,
+    "h": 64,
+    "depth": 256
+   },
+   {
+    "file": "restaurant_fixed-front-wall-0.png",
+    "x": 56,
+    "y": 246,
+    "w": 160,
+    "h": 104,
+    "depth": 350
+   },
+   {
+    "file": "restaurant_fixed-front-wall-1.png",
+    "x": 312,
+    "y": 246,
+    "w": 336,
+    "h": 104,
+    "depth": 350
+   },
+   {
+    "file": "restaurant_fixed-front-wall-2.png",
+    "x": 744,
+    "y": 246,
+    "w": 160,
+    "h": 104,
+    "depth": 350
+   },
+   {
+    "file": "restaurant_return.png",
+    "x": 64.0,
+    "y": 320,
+    "w": 64,
+    "h": 64,
+    "depth": 384
+   },
+   {
+    "file": "restaurant_water.png",
+    "x": 800.0,
+    "y": 320,
+    "w": 96,
+    "h": 64,
+    "depth": 384
+   },
+   {
+    "file": "restaurant_menu.png",
+    "x": 733.0,
+    "y": 320,
+    "w": 38,
+    "h": 64,
+    "depth": 384
+   },
    {
     "file": "restaurant_seat-a1.png",
     "x": 156.0,

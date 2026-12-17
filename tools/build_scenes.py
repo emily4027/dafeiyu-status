@@ -14,7 +14,7 @@ SCENES = {"park": "qianxia-park", "shop": "qianxia-shop", "arcade": "world-arcad
           "onsen": "world-onsen", "restaurant": "world-restaurant"}
 OUT_SCALE = 1.5  # 輸出像素／場景單位（房間圖是 1:1，960 寬；這裡稍微高一點讓放大清楚）
 # 不烤進底圖、另外輸出的圖層：角色要能坐在它們後面（例：坐在餐桌後吃飯，桌子要蓋住她的腿）
-FRONT = {"restaurant": ("table-", "seat-"), "shop": ("counter", "register", "shopping-bag", "baskets")}
+FRONT = "all"  # 0.2：所有家具都另外輸出、跟人物一起照深度排，站在家具後面時下半身會被擋住
 STAND_H = 76  # 大肥魚站姿高度（場景單位，跟房間 pose_stand_front 一致）
 
 
@@ -80,7 +80,7 @@ def build(assets, out_dir):
         for layer in sorted(spec["layers"], key=lambda l: l["depth"]):
             lid = layer.get("id") or Path(layer["file"]).stem.split(".")[-1]
             im = layer_image(baked, layer)
-            if lid.startswith(FRONT.get(code, ())):
+            if FRONT == "all" or lid.startswith(FRONT.get(code, ())):
                 name = f"{code}_{lid}.png"
                 im.save(out_dir / name)
                 fronts.append({"file": name, "x": layer["x"], "y": layer["y"], "w": layer["w"], "h": layer["h"],

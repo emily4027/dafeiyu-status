@@ -17,30 +17,31 @@
 
   // ---------- 各場景的位置（場景單位）----------
   // 站：[x, 腳底 y]；坐：[x, 坐點 y, 深度]（深度要比椅子大、比前面的桌子小，桌子才會蓋住腿）
+  // 第 4 個數字＝裁切線 y：被地板圖裡的牆或池邊擋住時，只畫這條線以上（家具都是獨立圖層，會自己照深度擋）
   const SPOTS = {
     park: {
-      bench: [[224, 96]], swing: [[277, 196]], rider: [[311, 488]], shade: [[118, 214]],
+      bench: [[224, 96, 110]], swing: [[277, 196, 225]], rider: [[311, 488, 515]], shade: [[118, 214]],
       walk: [[300, 350], [700, 350], [462, 520], [140, 350]],  // 步道上
       play: [[452, 240], [649, 245], [277, 245]],
       bank: [[770, 330], [760, 560]], flowers: [[470, 330]],
-      read: [[118, 214], [430, 470], [640, 500]], stand: [[277, 245], [452, 240], [649, 245], [200, 560]],
+      read: [[118, 214], [385, 445], [640, 500]], stand: [[277, 245], [452, 240], [649, 245], [200, 520]],
     },
     shop: {
-      work: [[572, 300], [505, 300]], fridge: [[436, 202], [490, 202]],
-      stand: [[190, 292], [300, 292], [335, 405], [470, 292]],
+      work: [[548, 336], [488, 336]], fridge: [[433, 192], [488, 192]],  // 收銀台後（腳在台後，台子蓋住下半身；避開右牆長椅）；冰箱前的窄走道（腳在走道、身體擋在冰箱前）
+      stand: [[190, 292], [300, 292], [335, 405], [100, 292]],
     },
     arcade: {
       play: [[144, 374], [304, 374], [400, 374], [816, 662]],  // 方塊、踩地雷、方塊二號、貪食蛇大機台
-      stand: [[560, 560], [660, 600], [480, 640], [380, 600]],
+      stand: [[600, 640], [660, 600], [480, 640], [400, 625]],
     },
     onsen: {
-      soak: [[400, 262], [250, 210], [520, 232], [330, 150]], shower: [[650, 150]],
+      soak: [[400, 262], [250, 210], [520, 232], [330, 150]], shower: [[870, 130]],  // 淋浴間裡
       stand: [[240, 565], [480, 560], [700, 565], [600, 565]],
     },
     restaurant: {
       eat: [[176, 392, 400], [464, 392, 400], [784, 424, 430], [176, 488, 495]],
-      work: [[560, 262], [816, 205]],
-      stand: [[330, 470], [620, 470], [690, 520], [600, 560]],
+      work: [[300, 205], [816, 205]],  // 廚房爐子前、點餐台前
+      stand: [[330, 470], [620, 470], [690, 520], [600, 540]],
     },
   };
   // 她的活動代碼（行程 use）→ [位置組, 姿勢]；沒列到的用 stand、站姿
@@ -49,6 +50,7 @@
     watch_clouds: ["bench", "sit_s"], shade: ["shade", "sit_s"], swing: ["swing", "sit_s"], rock: ["rider", "sit_s"],
     fish: ["bank", "stand"], skip_stones: ["bank", "stand"], watch_butterfly: ["flowers", "stand"], walk: ["walk", "walk_s"],
   });
+  const STANDING = new Set(["stand", "walk", "walk_s", "back", "play_back", "yukata_s", "yukata_stand"]);  // 站著的腳下畫影子
   const own = (obj, key) => (obj && Object.hasOwn(obj, key) ? obj[key] : undefined);  // 代碼像 "constructor" 也不會取到內建函式
   // 鄰居的活動 → 各場景 [位置組, 姿勢]
   const NPC_ACT = {
@@ -107,20 +109,22 @@
       const frames = (await Promise.all(a.frames.map((f) => load("room/actors/" + f)))).filter(Boolean);
       if (!frames.length) return null;
       return { im: frames[0], frames: frames.length > 1 ? frames : null, ms: a.ms,
-        x: spot[0] - a.ax, y: spot[1] - a.ay, w: a.w, h: a.h, depth: spot[2] ?? spot[1] };
+        x: spot[0] - a.ax, y: spot[1] - a.ay, w: a.w, h: a.h, depth: spot[2] ?? spot[1],
+        shadow: STANDING.has(pose) && !spot[3] ? spot[1] : 0, clip: spot[3] || 0 };
     }
     const im = await load("room/pose_stand_front.png"); if (!im) return null;
-    return { im, x: spot[0] - 41, y: spot[1] - 75, w: im.width, h: im.height, depth: spot[1] };
+    return { im, x: spot[0] - 41, y: spot[1] - 75, w: im.width, h: im.height, depth: spot[1], shadow: spot[1] };
   }
   // 鄰居的圖：有那個姿勢的圖就用（room/npc/<id>_<姿勢>.png，2 倍、npc_poses.json 記錨點），沒有就站著
   async function npcSprite(id, pose, spot) {
-    const p = npcPoses[id + "_" + pose];
-    const im = p ? await load("room/npc/" + p.file) : null;
-    if (im) return { im, x: spot[0] - p.ax, y: spot[1] - p.ay, w: p.w, h: p.h, depth: spot[2] ?? spot[1],
-      still: pose !== "walk" && pose !== "stand" };
+    const p = own(npcPoses, id + "_" + pose);
+    const frames = p ? (await Promise.all((p.frames || [p.file]).map((f) => load("room/npc/" + f)))).filter(Boolean) : [];
+    const im = frames[0];
+    if (im) return { im, frames: frames.length > 1 ? frames : null, ms: p.ms, x: spot[0] - p.ax, y: spot[1] - p.ay,
+      w: p.w, h: p.h, depth: spot[2] ?? spot[1], shadow: STANDING.has(pose) && !spot[3] ? spot[1] : 0, clip: spot[3] || 0 };
     const st = await load("room/npc/" + id + ".png"); if (!st) return null;
     const w = st.width / 2, h = st.height / 2;
-    return { im: st, x: spot[0] - w / 2, y: spot[1] - h, w, h, depth: spot[1] };
+    return { im: st, x: spot[0] - w / 2, y: spot[1] - h, w, h, depth: spot[1], shadow: spot[1] };
   }
 
   async function paint() {
@@ -174,6 +178,7 @@
   }
   window.dafeiyuScenes = {
     goHer() { const here = herPlace(room); if (!here || here === "home") return false; show(here, true); return true; },
+    spots: SPOTS,  // 檢查位置用（開發者工具）
   };
   document.addEventListener("dafeiyu-room", (e) => {
     room = e.detail;

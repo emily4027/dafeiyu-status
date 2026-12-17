@@ -119,6 +119,15 @@
     }
     g.restore();
   }
+  // 每格毫秒可以是一個數字（每格一樣長）或陣列（例：眨眼＝長、短）；phase 讓每個人錯開
+  function frameAt(it, now) {
+    const n = it.frames.length;
+    const ms = Array.isArray(it.ms) ? it.ms : Array(n).fill(it.ms || 500);
+    const total = ms.reduce((a, b) => a + b, 0);
+    let t = (now + it.phase * 997) % total;
+    for (let i = 0; i < n; i++) { if (t < ms[i]) return i; t -= ms[i]; }
+    return 0;
+  }
   function nameTag(g, name, cx, topY) {  // 名牌在頭上（坐在桌後時不會壓到桌面）
     g.save(); g.font = "bold 9px sans-serif"; g.textAlign = "center";
     const tw = g.measureText(name).width + 6;
@@ -163,13 +172,19 @@
     if (slide && slideP >= 1) slide = null;
     for (const it of items) {
       let { x, y, w, h } = it;
-      if (it.frames && anim) it.im = it.frames[Math.floor(now / (it.ms || 500)) % it.frames.length];  // 多格動畫（吃飯、泡湯、走路）
+      if (it.frames && anim) it.im = it.frames[frameAt(it, now)];  // 多格動畫（吃飯、泡湯、走路、眨眼）
       if (!anim || it.kind === "plain") { g.drawImage(it.im, x, y, w, h); if (it.name) nameTag(g, it.name, x + w / 2, y); continue; }
-      if (it.kind === "npc") {
-        // 鄰居：呼吸＋原地輕輕左右走動，腳下名牌
-        if (!it.still) x += Math.sin(now / 9000 * TAU + it.phase) * 5;  // 坐著、泡著的不走動
-        y += Math.sin(now / 3200 * TAU + it.phase) * (it.still ? 0.6 : 1.1);
-        g.drawImage(it.im, x, y, w, h);
+      if (sceneMode && (it.kind === "npc" || it.kind === "char")) {
+        // 場景裡的人：腳踩地（不整個人上下左右移動），只有身體輕輕起伏；站著的腳下有影子
+        if (it.shadow) {
+          g.fillStyle = "rgba(0,0,0,0.18)";
+          g.beginPath(); g.ellipse(x + w / 2, it.shadow - 1, Math.min(w * 0.3, 16), 3.2, 0, 0, TAU); g.fill();  // shadow＝腳底 y
+        }
+        const s = 1 + Math.sin(now / 3200 * TAU + it.phase) * 0.012;
+        if (it.clip) {  // 被畫在地板圖裡的東西（牆、池邊）擋住：只畫到 clip 這條線，像下半身被遮住
+          g.save(); g.beginPath(); g.rect(x - 4, y - 40, w + 8, Math.max(0, it.clip - (y - 40))); g.clip();
+          g.drawImage(it.im, x, y + h * (1 - s), w, h * s); g.restore();
+        } else g.drawImage(it.im, x, y + h * (1 - s), w, h * s);
         continue;
       }
       if (it.kind === "char") {
@@ -190,7 +205,7 @@
       }
     }
     for (const it of items) {  // 名牌最後畫，不會被別人蓋住
-      if (it.name && anim) nameTag(g, it.name, it.x + it.w / 2 + (it.still ? 0 : Math.sin(now / 9000 * TAU + it.phase) * 5), it.y);
+      if (it.name && anim) nameTag(g, it.name, it.x + it.w / 2, it.y);
     }
     if (sceneMode && anim) sceneFx(g, now);
     if (room.asleep) {

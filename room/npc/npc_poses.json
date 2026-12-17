@@ -1,128 +1,329 @@
 {
  "gpt_sit_eat": {
-  "file": "gpt_sit_eat.png",
-  "w": 56.6,
-  "h": 69.8,
-  "ax": 28.3,
-  "ay": 55.8
+  "file": "gpt_sit_eat_0.png",
+  "frames": [
+   "gpt_sit_eat_0.png",
+   "gpt_sit_eat_1.png"
+  ],
+  "ms": [
+   700,
+   700
+  ],
+  "w": 57.0,
+  "h": 72.3,
+  "ax": 28.5,
+  "ay": 57.8
  },
  "gpt_sit_read": {
-  "file": "gpt_sit_read.png",
-  "w": 59.0,
-  "h": 70.1,
-  "ax": 29.5,
-  "ay": 56.1
+  "file": "gpt_sit_read_0.png",
+  "frames": [
+   "gpt_sit_read_0.png",
+   "gpt_sit_read_1.png"
+  ],
+  "ms": [
+   2600,
+   900
+  ],
+  "w": 57.0,
+  "h": 72.3,
+  "ax": 28.5,
+  "ay": 57.8
  },
  "gpt_play_back": {
-  "file": "gpt_play_back.png",
-  "w": 55.1,
-  "h": 71.7,
-  "ax": 27.5,
-  "ay": 71.7
+  "file": "gpt_play_back_0.png",
+  "frames": [
+   "gpt_play_back_0.png",
+   "gpt_play_back_1.png"
+  ],
+  "ms": [
+   260,
+   260
+  ],
+  "w": 54.5,
+  "h": 73.1,
+  "ax": 27.3,
+  "ay": 73.1
  },
  "gpt_yukata_stand": {
-  "file": "gpt_yukata_stand.png",
-  "w": 52.9,
+  "file": "gpt_yukata_stand_0.png",
+  "frames": [
+   "gpt_yukata_stand_0.png",
+   "gpt_yukata_stand_1.png"
+  ],
+  "ms": [
+   3200,
+   160
+  ],
+  "w": 53.2,
   "h": 78.0,
-  "ax": 26.5,
+  "ax": 26.6,
   "ay": 78.0
  },
  "gpt_soak": {
-  "file": "gpt_soak.png",
-  "w": 63.7,
-  "h": 58.0,
-  "ax": 31.8,
-  "ay": 58.0
+  "file": "gpt_soak_0.png",
+  "frames": [
+   "gpt_soak_0.png",
+   "gpt_soak_1.png"
+  ],
+  "ms": [
+   2200,
+   1400
+  ],
+  "w": 64.9,
+  "h": 60.0,
+  "ax": 32.5,
+  "ay": 60.0
  },
  "gpt_walk": {
-  "file": "gpt_walk.png",
-  "w": 54.6,
-  "h": 78.0,
-  "ax": 27.3,
-  "ay": 78.0
+  "file": "gpt_walk_0.png",
+  "frames": [
+   "gpt_walk_0.png",
+   "gpt_walk_1.png",
+   "gpt_walk_2.png",
+   "gpt_walk_3.png"
+  ],
+  "ms": [
+   180,
+   180,
+   180,
+   180
+  ],
+  "w": 52.1,
+  "h": 78.5,
+  "ax": 26.0,
+  "ay": 78.5
  },
  "gemini_sit_eat": {
-  "file": "gemini_sit_eat.png",
-  "w": 58.5,
-  "h": 73.1,
-  "ax": 29.2,
-  "ay": 58.5
+  "file": "gemini_sit_eat_0.png",
+  "frames": [
+   "gemini_sit_eat_0.png",
+   "gemini_sit_eat_1.png"
+  ],
+  "ms": [
+   700,
+   700
+  ],
+  "w": 57.3,
+  "h": 72.5,
+  "ax": 28.7,
+  "ay": 58.0
  },
  "gemini_sit_read": {
-  "file": "gemini_sit_read.png",
-  "w": 59.1,
-  "h": 73.1,
-  "ax": 29.6,
-  "ay": 58.5
+  "file": "gemini_sit_read_0.png",
+  "frames": [
+   "gemini_sit_read_0.png",
+   "gemini_sit_read_1.png"
+  ],
+  "ms": [
+   2600,
+   900
+  ],
+  "w": 57.3,
+  "h": 72.5,
+  "ax": 28.7,
+  "ay": 58.0
  },
  "gemini_play_back": {
-  "file": "gemini_play_back.png",
-  "w": 48.6,
-  "h": 73.1,
-  "ax": 24.3,
-  "ay": 73.1
+  "file": "gemini_play_back_0.png",
+  "frames": [
+   "gemini_play_back_0.png",
+   "gemini_play_back_1.png"
+  ],
+  "ms": [
+   260,
+   260
+  ],
+  "w": 53.7,
+  "h": 74.1,
+  "ax": 26.9,
+  "ay": 74.1
  },
  "gemini_yukata_stand": {
-  "file": "gemini_yukata_stand.png",
-  "w": 52.8,
+  "file": "gemini_yukata_stand_0.png",
+  "frames": [
+   "gemini_yukata_stand_0.png",
+   "gemini_yukata_stand_1.png"
+  ],
+  "ms": [
+   3200,
+   160
+  ],
+  "w": 52.4,
   "h": 78.0,
-  "ax": 26.4,
+  "ax": 26.2,
   "ay": 78.0
  },
  "gemini_soak": {
-  "file": "gemini_soak.png",
-  "w": 65.3,
-  "h": 63.4,
-  "ax": 32.7,
-  "ay": 63.4
+  "file": "gemini_soak_0.png",
+  "frames": [
+   "gemini_soak_0.png",
+   "gemini_soak_1.png"
+  ],
+  "ms": [
+   2200,
+   1400
+  ],
+  "w": 64.5,
+  "h": 63.9,
+  "ax": 32.2,
+  "ay": 63.9
  },
  "gemini_walk": {
-  "file": "gemini_walk.png",
-  "w": 54.3,
-  "h": 78.0,
-  "ax": 27.1,
-  "ay": 78.0
+  "file": "gemini_walk_0.png",
+  "frames": [
+   "gemini_walk_0.png",
+   "gemini_walk_1.png",
+   "gemini_walk_2.png",
+   "gemini_walk_3.png"
+  ],
+  "ms": [
+   180,
+   180,
+   180,
+   180
+  ],
+  "w": 51.0,
+  "h": 79.1,
+  "ax": 25.5,
+  "ay": 79.1
  },
  "claude_sit_eat": {
-  "file": "claude_sit_eat.png",
-  "w": 57.2,
-  "h": 68.8,
-  "ax": 28.6,
-  "ay": 55.0
+  "file": "claude_sit_eat_0.png",
+  "frames": [
+   "claude_sit_eat_0.png",
+   "claude_sit_eat_1.png"
+  ],
+  "ms": [
+   700,
+   700
+  ],
+  "w": 54.4,
+  "h": 70.2,
+  "ax": 27.2,
+  "ay": 56.2
  },
  "claude_sit_read": {
-  "file": "claude_sit_read.png",
-  "w": 57.2,
-  "h": 68.9,
-  "ax": 28.6,
-  "ay": 55.1
+  "file": "claude_sit_read_0.png",
+  "frames": [
+   "claude_sit_read_0.png",
+   "claude_sit_read_1.png"
+  ],
+  "ms": [
+   2600,
+   900
+  ],
+  "w": 54.4,
+  "h": 70.2,
+  "ax": 27.2,
+  "ay": 56.2
  },
  "claude_play_back": {
-  "file": "claude_play_back.png",
-  "w": 49.4,
-  "h": 69.9,
-  "ax": 24.7,
-  "ay": 69.9
+  "file": "claude_play_back_0.png",
+  "frames": [
+   "claude_play_back_0.png",
+   "claude_play_back_1.png"
+  ],
+  "ms": [
+   260,
+   260
+  ],
+  "w": 52.8,
+  "h": 72.1,
+  "ax": 26.4,
+  "ay": 72.1
  },
  "claude_yukata_stand": {
-  "file": "claude_yukata_stand.png",
-  "w": 53.8,
-  "h": 77.8,
-  "ax": 26.9,
-  "ay": 77.8
+  "file": "claude_yukata_stand_0.png",
+  "frames": [
+   "claude_yukata_stand_0.png",
+   "claude_yukata_stand_1.png"
+  ],
+  "ms": [
+   3200,
+   160
+  ],
+  "w": 51.7,
+  "h": 78.0,
+  "ax": 25.9,
+  "ay": 78.0
  },
  "claude_soak": {
-  "file": "claude_soak.png",
-  "w": 57.3,
-  "h": 53.5,
-  "ax": 28.7,
-  "ay": 53.5
+  "file": "claude_soak_0.png",
+  "frames": [
+   "claude_soak_0.png",
+   "claude_soak_1.png"
+  ],
+  "ms": [
+   2200,
+   1400
+  ],
+  "w": 60.3,
+  "h": 56.8,
+  "ax": 30.2,
+  "ay": 56.8
  },
  "claude_walk": {
-  "file": "claude_walk.png",
-  "w": 57.3,
+  "file": "claude_walk_0.png",
+  "frames": [
+   "claude_walk_0.png",
+   "claude_walk_1.png",
+   "claude_walk_2.png",
+   "claude_walk_3.png"
+  ],
+  "ms": [
+   180,
+   180,
+   180,
+   180
+  ],
+  "w": 49.9,
+  "h": 76.4,
+  "ax": 24.9,
+  "ay": 76.4
+ },
+ "gpt_stand": {
+  "file": "gpt_stand_0.png",
+  "frames": [
+   "gpt_stand_0.png",
+   "gpt_stand_1.png"
+  ],
+  "ms": [
+   3200,
+   160
+  ],
+  "w": 53.2,
   "h": 78.0,
-  "ax": 28.7,
+  "ax": 26.6,
+  "ay": 78.0
+ },
+ "gemini_stand": {
+  "file": "gemini_stand_0.png",
+  "frames": [
+   "gemini_stand_0.png",
+   "gemini_stand_1.png"
+  ],
+  "ms": [
+   3200,
+   160
+  ],
+  "w": 52.4,
+  "h": 78.0,
+  "ax": 26.2,
+  "ay": 78.0
+ },
+ "claude_stand": {
+  "file": "claude_stand_0.png",
+  "frames": [
+   "claude_stand_0.png",
+   "claude_stand_1.png"
+  ],
+  "ms": [
+   3200,
+   160
+  ],
+  "w": 51.7,
+  "h": 78.0,
+  "ax": 25.9,
   "ay": 78.0
  }
 }
